@@ -1,431 +1,397 @@
-# 🩺 MyDoctor — Smart Healthcare Appointment & Clinical AI System
+# MyDoctor — Smart Healthcare Appointment & Clinical AI Platform
 
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
-[![React](https://img.shields.io/badge/React-18.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
-[![Spring AI](https://img.shields.io/badge/Spring_AI-Groq_Llama_3.3-00A67E?style=for-the-badge&logo=openai&logoColor=white)](https://spring.io/projects/spring-ai)
-[![Razorpay](https://img.shields.io/badge/Payments-Razorpay_SDK-0C2340?style=for-the-badge&logo=razorpay&logoColor=white)](https://razorpay.com/)
-[![JWT](https://img.shields.io/badge/Security-JWT_HS256-black?style=for-the-badge&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2.0-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![React](https://img.shields.io/badge/React-18.2-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?style=flat-square&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Spring AI](https://img.shields.io/badge/Spring_AI-Groq_LLM-00A67E?style=flat-square&logo=openai&logoColor=white)](https://spring.io/projects/spring-ai)
+[![Bucket4j](https://img.shields.io/badge/Rate_Limiting-Bucket4j_8.7-2563EB?style=flat-square)](https://bucket4j.com/)
+[![Razorpay](https://img.shields.io/badge/Payments-Razorpay_SDK-0C2340?style=flat-square&logo=razorpay&logoColor=white)](https://razorpay.com/)
+[![JWT](https://img.shields.io/badge/Security-JWT_HS256-111827?style=flat-square&logo=jsonwebtokens&logoColor=white)](https://jwt.io/)
 
-**MyDoctor** is an enterprise-grade full-stack healthcare platform that bridges patients, medical specialists, and clinic administrators into a unified digital ecosystem. It features an intelligent **Spring AI clinical chatbot** powered by Groq Llama 3.3 for symptom triage and doctor discovery, end-to-end **appointment lifecycle scheduling**, **Razorpay payment gateway** integration, and a comprehensive **Admin governance console**.
-
----
-
-## 📑 Table of Contents
-
-- [Overview & Architecture](#-overview--architecture)
-- [Key Features](#-key-features)
-  - [Patient Experience](#1-patient-experience)
-  - [Doctor Practice Portal](#2-doctor-practice-portal)
-  - [Spring AI Assistant & Symptom Triage](#3-spring-ai-assistant--symptom-triage)
-  - [Platform Administration](#4-platform-administration)
-- [Tech Stack](#-tech-stack)
-- [Project Directory Structure](#-project-directory-structure)
-- [Prerequisites](#-prerequisites)
-- [Step-by-Step Setup Guide](#-step-by-step-setup-guide)
-  - [1. Database Configuration](#1-database-configuration)
-  - [2. Backend Setup (Spring Boot)](#2-backend-setup-spring-boot)
-  - [3. Frontend Setup (React)](#3-frontend-setup-react)
-- [Default Credentials & Seeding](#-default-credentials--seeding)
-- [API Reference](#-api-reference)
-- [Environment Variables](#-environment-variables)
-- [Troubleshooting & FAQ](#-troubleshooting--faq)
-- [License](#-license)
+**MyDoctor** is a full-stack healthcare scheduling, telemedicine triage, and clinical administration platform built with **Spring Boot 3.2 (Java 17)** and **React 18**. It connects patients, medical specialists, and platform administrators through a unified dark-ember and frosted-glass interface featuring **Spring AI clinical triage** (Groq LLM), an interactive **3D assistant companion**, **Bucket4j login rate limiting**, **Spring Cache** context acceleration, **Razorpay** cryptographic payment verification, and strict role-based governance.
 
 ---
 
-## 🏛 Overview & Architecture
+## Table of Contents
 
-The application is structured into decoupled frontend and backend layers with persistent relational storage and AI inference integrations:
+- [System Architecture](#system-architecture)
+- [Core Capabilities](#core-capabilities)
+  - [1. Patient Portal](#1-patient-portal)
+  - [2. Doctor Practice Portal](#2-doctor-practice-portal)
+  - [3. AI Health Assistant & Context Caching](#3-ai-health-assistant--context-caching)
+  - [4. Platform Administration & Governance](#4-platform-administration--governance)
+  - [5. Security, Rate Limiting & Data Integrity](#5-security-rate-limiting--data-integrity)
+- [Technology Stack](#technology-stack)
+- [Repository Structure](#repository-structure)
+- [Prerequisites](#prerequisites)
+- [Local Development Setup](#local-development-setup)
+  - [1. MySQL Database](#1-mysql-database)
+  - [2. Spring Boot Backend](#2-spring-boot-backend)
+  - [3. React Frontend](#3-react-frontend)
+- [Administrator Bootstrapping & Onboarding](#administrator-bootstrapping--onboarding)
+- [REST API Reference](#rest-api-reference)
+- [Configuration & Environment Variables](#configuration--environment-variables)
+- [License](#license)
+
+---
+
+## System Architecture
 
 ```mermaid
-graph TD
-    subgraph Frontend ["Frontend (React 18 + SPA)"]
-        UI[Patient / Doctor / Admin UI]
-        AxiosInterceptors[Axios Interceptor + JWT Bearer]
-        ChatbotWidget[Floating Spring AI Chatbot]
+flowchart TD
+    subgraph Client ["Frontend SPA (React 18 + Framer Motion)"]
+        Landing["Full-Screen Crossfade Video Hero"]
+        AuthUI["Frosted-Glass Auth (Login / Register)"]
+        PatientUI["Patient Portal & 3D AI Companion"]
+        DoctorUI["Doctor Practice & Slot Console"]
+        AdminUI["Admin Governance & Financial Audit"]
+        ApiClient["Axios Client + JWT Bearer Interceptor"]
     end
 
-    subgraph Backend ["Backend (Spring Boot 3.2 + Java 17)"]
-        Security[Spring Security 6 + JWT Filter]
-        Controllers[REST Controllers / API Layer]
-        Services[Business Logic & Service Layer]
-        SpringAI[Spring AI Prompt Engine]
-        RazorpaySDK[Razorpay Java SDK]
-        JPA[Spring Data JPA / Hibernate]
+    subgraph Server ["Backend API (Spring Boot 3.2 + Java 17)"]
+        RateLimit["Bucket4j Login Rate Limiter (5 req / 10 min)"]
+        SecFilter["Spring Security 6 + Stateless JWT Filter"]
+        RestLayer["REST Controllers"]
+        ServiceLayer["Transactional Domain Services"]
+        CacheLayer["Spring Cache (Doctors & Active Appointments)"]
+        AiEngine["Spring AI Triage + Heuristic Clinical Fallback"]
+        RzpVerify["Razorpay Order & HMAC Signature Verifier"]
+        JpaLayer["Spring Data JPA / Hibernate (JOIN FETCH)"]
     end
 
-    subgraph ExternalServices ["External Services & Databases"]
-        MySQL[(MySQL 8 Database)]
-        GroqCloud[Groq Cloud API - Llama 3.3 70B]
-        RazorpayAPI[Razorpay Payment Gateway]
+    subgraph External ["Persistence & External Providers"]
+        MySQL[("MySQL 8 RDBMS")]
+        Groq["Groq Cloud OpenAI-Compatible API"]
+        Razorpay["Razorpay Payment Gateway"]
     end
 
-    UI --> AxiosInterceptors
-    ChatbotWidget --> AxiosInterceptors
-    AxiosInterceptors -->|HTTP/REST with JWT| Security
-    Security --> Controllers
-    Controllers --> Services
-    Services --> SpringAI
-    Services --> RazorpaySDK
-    Services --> JPA
-    JPA --> MySQL
-    SpringAI -->|OpenAI Compatible REST| GroqCloud
-    RazorpaySDK -->|Order Creation & Verification| RazorpayAPI
+    Landing --> AuthUI
+    AuthUI --> ApiClient
+    PatientUI --> ApiClient
+    DoctorUI --> ApiClient
+    AdminUI --> ApiClient
+    ApiClient -->|HTTPS / JSON| SecFilter
+    SecFilter --> RateLimit
+    RateLimit --> RestLayer
+    RestLayer --> ServiceLayer
+    ServiceLayer --> CacheLayer
+    CacheLayer --> JpaLayer
+    ServiceLayer --> AiEngine
+    ServiceLayer --> RzpVerify
+    ServiceLayer --> JpaLayer
+    JpaLayer --> MySQL
+    AiEngine -->|REST| Groq
+    RzpVerify -->|Order & HMAC Check| Razorpay
 ```
 
 ---
 
-## ✨ Key Features
+## Core Capabilities
 
-### 1. Patient Experience
-- **Doctor Catalog & Exploration**: Search doctors by name, clinic location, and filter by clinical specialty (Cardiology, Dermatology, Neurology, Orthopedics, Pediatrics, General Medicine, etc.).
-- **Slot Availability Calendar**: View real-time active slots published by verified doctors.
-- **Secure Appointment Booking**: Choose consultation types (In-Person or Video Consultation) with automated slot reservation.
-- **Integrated Payments**: Frictionless payment checkout with Razorpay with payment verification and digital audit trail.
-- **Appointment History & Actions**: Filter by status (`PENDING`, `CONFIRMED`, `COMPLETED`, `CANCELLED`), track upcoming schedules, and cancel reservations.
-- **Patient Health Profile**: Maintain emergency contacts, blood group, allergies, address, and medical notes.
+### 1. Patient Portal
+- **Specialist Discovery**: Search verified practitioners by name, clinic address, or medical specialization over an optical frosted-glass directory.
+- **Clinic & Home-Visit Booking**: Book scheduled in-clinic time slots or request doorstep home visits (for doctors who enable home consultations).
+- **Verified Patient Ratings**: Doctors display only real ratings aggregated from completed consultations (`No ratings yet` until rated). Patients can submit a 1–5 star rating and review exclusively after an appointment reaches `COMPLETED` status.
+- **Razorpay Checkout**: Upfront consultation fee checkout verified server-side via HMAC SHA-256 signature validation before confirming the booking.
+- **Comprehensive Health Record**: Track blood group, height, weight, live BMI, allergies, past conditions, current medications, emergency contacts, a ledger of previously consulted specialists, and a daily wellness checklist.
 
 ### 2. Doctor Practice Portal
-- **Clinical Profile Management**: Configure specialization, medical registration number, experience years, clinic address, and consultation fees.
-- **Interactive Slot Manager**:
-  - Add individual date & time slots.
-  - **Bulk Slot Generator**: Automatically generate 15-, 30-, or 60-minute appointment slots across custom time ranges.
-  - Block or delete unbooked slots with one click.
-- **Patient Appointment Queue**: Real-time list of pending appointment requests with one-touch `Confirm`, `Reject`, or `Complete` workflows.
-- **Practice Analytics**: Real-time count of total patients, pending requests, confirmed visits, and earnings overview.
+- **Practice & Fee Configuration**: Full-bleed clinical profile editor for specialization, qualifications, experience, bio, clinic address, clinic fee, home-visit fee, and home-visit availability toggle.
+- **Smart Slot & Bulk Schedule Generator**:
+  - **Single Slot Creation**: Dynamically pre-fills the next upcoming 30-minute time boundary from the live clock (rolling automatically to tomorrow when late at night) and blocks past-time creation on both client and server.
+  - **Bulk Slot Generator**: Generates 15-, 20-, 30-, 45-, or 60-minute slots across multi-day ranges while automatically skipping elapsed hours on the current date.
+  - **Slot Controls**: Block or delete unbooked slots while protecting active `BOOKED` slots.
+- **Appointment Workflow**: Review incoming patient requests, confirm bookings, reject with clinical explanation, or mark visits `COMPLETED` with doctor notes.
 
-### 3. Spring AI Assistant & Symptom Triage
-- **Clinical Symptom Extraction**: Parses natural language symptom descriptions (e.g., chest discomfort, migraine, rash, joint pain, shortness of breath).
-- **Automated Specialty Referral**: Maps symptoms to medical specialties and recommends matching verified practitioners in the database.
-- **Context-Aware Schedule Prompts**: Alerts the patient if they have existing pending appointments when asking about booking or visits.
-- **Hybrid AI Engine**:
-  - Connects to **Groq Cloud** using Spring AI's OpenAI-compatible interface running `llama-3.3-70b-versatile`.
-  - Built-in **expert clinical heuristic fallback** that continues to provide accurate doctor recommendations and guidance even during offline or rate-limited scenarios.
-- **Dual UI Access**: Available as a dedicated **AI Health Assistant Page** and a persistent floating widget accessible on all patient screens.
+### 3. AI Health Assistant & Context Caching
+- **Interactive 3D Assistant**: Dedicated assistant workspace pairing a live chat interface with a reactive WebGL/Canvas 3D companion whose expressions and posture respond to conversation context.
+- **Intent-Driven Clinical Triage**: Connects to Groq (`openai/gpt-oss-120b`) through Spring AI to perform symptom triage, differential condition overview, emergency flagging, verified specialist matching, and upcoming appointment checks — backed by a deterministic clinical fallback engine if external AI connectivity is unavailable.
+- **Zero-N+1 In-Memory Caching (`Spring Cache`)**:
+  - `verifiedDoctorsCatalog` (shared across patients) and `patientActiveAppointments` (per patient) are loaded with single-query `JOIN FETCH` repositories and cached as immutable DTOs.
+  - Follow-up chat turns execute **zero chatbot SQL queries** and hold no HikariCP database connections open during external LLM network calls.
+  - Write-through `@CacheEvict` hooks immediately invalidate affected cache entries whenever an appointment, rating, doctor profile, or verification status changes.
 
-### 4. Platform Administration
-- **Executive Metrics Dashboard**: Aggregates total system users, verified doctor counts, patient volume, total bookings, and platform revenue.
-- **User Lifecycle Governance**: View, search, edit, create, activate/deactivate, and delete patient/doctor accounts.
-- **Doctor Verification Controls**: Review submitted doctor profiles and toggle formal system verification badges.
-- **Appointment Moderation**: Filter system-wide appointments with administrative status overriding and cancellation abilities.
-- **Financial Ledger**: Inspect payment transactions, Razorpay payment IDs, and audit records.
+### 4. Platform Administration & Governance
+- **Real-Data Executive Telemetry**: Live KPI cards and revenue/booking velocity charts derived strictly from actual MySQL appointments and settled Razorpay transactions (zero synthetic baseline padding), plus CSV report export.
+- **Strict Data Ownership**: Administrators govern platform access (inspecting profiles, verifying or rejecting medical licenses, activating/suspending accounts, deleting test/spam accounts, and auditing appointments) without editing other users' personal or clinical profile data.
+- **Settled Financial Ledger**: Tracks only signature-verified `PAID` Razorpay settlements linked to booked appointments — abandoned checkout popups are never persisted as false pending transactions.
+
+### 5. Security, Rate Limiting & Data Integrity
+- **Stateless JWT Authentication**: HS256 signed tokens (`jjwt 0.12.3`), BCrypt password hashing, and `@PreAuthorize` role guards (`PATIENT`, `DOCTOR`, `ADMIN`).
+- **Bucket4j Login Rate Limiting**: Enforces a strict **5 requests per 10 minutes** token bucket per client IP exclusively on `POST /api/auth/login`, returning HTTP `429 Too Many Requests` with `Retry-After` and `X-Rate-Limit-Remaining` headers.
+- **Hardened Admin Onboarding**:
+  - Public `POST /api/auth/register` explicitly blocks `Role.ADMIN` self-registration.
+  - Initial Super-Admin is seeded idempotently via environment configuration only when zero `ADMIN` accounts exist.
+  - Additional administrators are onboarded exclusively via JWT-protected `POST /api/admin/register-admin` with audit logging.
+  - Built-in lockout guards prevent any administrator from deleting or deactivating their own active session or the last active `ADMIN` account.
 
 ---
 
-## 💻 Tech Stack
+## Technology Stack
 
 | Layer | Technologies |
 |---|---|
-| **Backend** | Java 17, Spring Boot 3.2.0, Spring Data JPA, Spring Security 6, Spring Validation, Lombok |
-| **Artificial Intelligence** | Spring AI (`spring-ai-openai-spring-boot-starter`), Groq Cloud API (`llama-3.3-70b-versatile`) |
-| **Security & Auth** | JSON Web Tokens (`jjwt 0.12.3`), BCrypt Password Encoding, Role-Based Access Control (`ROLE_PATIENT`, `ROLE_DOCTOR`, `ROLE_ADMIN`) |
-| **Database** | MySQL 8.0+, Hibernate ORM |
-| **Payments** | Razorpay Java SDK 1.4.6, Razorpay Checkout Modal |
-| **Frontend** | React 18.2, React Router DOM v6, Axios, Framer Motion, Lucide React, React Hot Toast, Date-fns, React CountUp, React Tilt |
-| **Styling** | Custom Responsive Modern Glassmorphic CSS Design System with CSS variables and subtle micro-animations |
+| **Backend Core** | Java 17, Spring Boot 3.2.0, Spring Web, Spring Data JPA (Hibernate 6), Spring Validation, Spring Cache, Lombok |
+| **Security & Rate Limiting** | Spring Security 6, JJWT 0.12.3 (HS256), BCrypt, Bucket4j Core 8.7.0 |
+| **AI Integration** | Spring AI (`spring-ai-openai-spring-boot-starter` 0.8.1), Groq OpenAI-Compatible Endpoint (`openai/gpt-oss-120b`) |
+| **Database** | MySQL 8.0+ |
+| **Payments** | Razorpay Java SDK 1.4.6, Razorpay Checkout.js |
+| **Frontend** | React 18.2, React Router v6, Axios, Framer Motion 13, Lucide React, date-fns, React Hot Toast, React CountUp |
+| **Design System** | Custom Dark-Ember & Optical Frosted-Glass CSS (`Inter` & `Inter Tight` typography, responsive layout tokens) |
 
 ---
 
-## 📂 Project Directory Structure
+## Repository Structure
 
 ```text
 MyDoctor---Project-2-main/
 ├── README.md
 ├── .gitignore
 ├── mydoctor-backend/
-│   ├── add_admin.sql                         # SQL utility script to create admin accounts
-│   └── mydoctor/                             # Spring Boot Maven Project Root
-│       ├── pom.xml                           # Dependencies & Spring AI configuration
-│       └── src/
-│           ├── main/
-│           │   ├── java/com/mydoctor/
-│           │   │   ├── MyDoctorApplication.java
-│           │   │   ├── config/               # Security, Razorpay, and DataInitializer
-│           │   │   ├── controller/           # REST endpoints (Auth, Doctor, Patient, Slot, Admin, Payment)
-│           │   │   ├── dto/                  # Request / Response Transfer Objects
-│           │   │   ├── entity/               # JPA Entities (User, DoctorProfile, PatientProfile, Appointment, TimeSlot, Payment)
-│           │   │   ├── enums/                # Role, AppointmentStatus, SlotStatus, PaymentStatus
-│           │   │   ├── exception/            # GlobalExceptionHandler & Custom Exceptions
-│           │   │   ├── repository/           # Spring Data JPA Repositories
-│           │   │   ├── security/             # JwtTokenProvider, JwtAuthFilter, UserDetailsService
-│           │   │   ├── service/              # Service Interfaces & Implementations (ChatbotServiceImpl, etc.)
-│           │   │   └── util/                 # Password utility & AddAdminUtil
-│           │   └── resources/
-│           │       └── application.properties # Server, DB, JWT, Razorpay & Spring AI configuration
-│           └── test/
+│   └── mydoctor/
+│       ├── pom.xml
+│       └── src/main/
+│           ├── java/com/mydoctor/
+│           │   ├── MyDoctorApplication.java
+│           │   ├── config/
+│           │   │   ├── CacheConfig.java              # Spring Cache & scheduling setup
+│           │   │   ├── DataInitializer.java          # Idempotent Super-Admin bootstrap & order cleanup
+│           │   │   ├── RazorpayConfig.java           # Razorpay client bean
+│           │   │   └── SecurityConfig.java           # Stateless JWT security filter chain & CORS
+│           │   ├── controller/                       # Auth, Patient, Doctor, Slot, Appointment, Payment, Admin
+│           │   ├── dto/                              # Validated request & response payloads
+│           │   ├── entity/                           # User, PatientProfile, DoctorProfile, TimeSlot, Appointment, Payment
+│           │   ├── enums/                            # Role, AppointmentStatus, AppointmentType, SlotStatus, PaymentStatus
+│           │   ├── exception/                        # GlobalExceptionHandler (400, 401, 403, 404, 429, 500)
+│           │   ├── repository/                       # Spring Data JPA repositories with JOIN FETCH queries
+│           │   ├── security/                         # JwtUtils, JwtAuthenticationFilter, LoginRateLimiterService
+│           │   └── service/                          # ChatbotContextCacheService & domain service implementations
+│           └── resources/
+│               └── application.properties
 └── mydoctor-frontend/
-    └── mydoctor-frontend/                    # React Single Page Application Root
-        ├── package.json                      # React dependencies & scripts
-        ├── public/
+    └── mydoctor-frontend/
+        ├── package.json
+        ├── public/                                   # Static assets, custom MD+ brand icon & 3D scene backdrops
         └── src/
-            ├── App.js                        # Top-level routing & ProtectedRoute guards
-            ├── index.js
-            ├── index.css                     # Global design system & theme tokens
+            ├── App.js                                # Route tree, role-protected guards & toast configuration
             ├── components/
-            │   ├── patient/PatientChatbot.js # Floating Spring AI Chatbot component
-            │   └── shared/Navbar.js          # Responsive navigation bar
-            ├── context/
-            │   └── AuthContext.js            # Authentication state, login & logout handlers
+            │   ├── auth/                             # Centered frosted-glass AuthGlassLayout
+            │   ├── landing/                          # Seamless dual-video crossfade DNA helix hero components
+            │   ├── patient/Interactive3DRobot.js     # Expressive 3D assistant companion
+            │   └── shared/                           # SolvaneLogo (MD+ mark) & smoked-glass Sidebar
+            ├── context/AuthContext.js                # Persistent JWT session state
             ├── pages/
-            │   ├── LoginPage.js              # Split-screen role authentication
-            │   ├── RegisterPage.js           # Multi-role registration (Patient & Doctor)
-            │   ├── patient/                  # FindDoctors, MyAppointments, PatientDashboard, PatientProfile, PatientAssistantPage
-            │   ├── doctor/                   # DoctorDashboard, DoctorAppointments, ManageSlots, DoctorProfile
-            │   └── admin/                    # AdminDashboard, AdminDoctors, AdminUsers, AdminAppointments, AdminPayments
-            └── services/
-                └── api.js                    # Centralized Axios client & API endpoints
+            │   ├── LandingPage.js
+            │   ├── LoginPage.js
+            │   ├── RegisterPage.js
+            │   ├── patient/                          # PatientDashboard, FindDoctors, MyAppointments, PatientProfile, PatientAssistantPage
+            │   ├── doctor/                           # DoctorDashboard, DoctorAppointments, ManageSlots, DoctorProfile
+            │   └── admin/                            # AdminDashboard, AdminUsers, AdminDoctors, AdminAppointments, AdminPayments, AdminSettings
+            ├── services/api.js                       # Centralized Axios client & endpoint bindings
+            └── utils/exportCsv.js                    # Client-side CSV audit exporter
 ```
 
 ---
 
-## ⚙️ Prerequisites
+## Prerequisites
 
-Before running the application, make sure you have the following installed:
-
-1. **Java Development Kit (JDK)**: Version **17** or higher
-   - Verify with: `java -version`
-2. **Apache Maven**: Version **3.8+**
-   - Verify with: `mvn -version`
-3. **Node.js**: Version **18+** and **npm** Version **9+**
-   - Verify with: `node -v` and `npm -v`
-4. **MySQL Server**: Version **8.0+**
-   - Verify with: `mysql --version`
-5. *(Optional but Recommended)*:
-   - **Groq API Key**: Obtain from [Groq Console](https://console.groq.com/) for Llama 3.3 AI Chatbot.
-   - **Razorpay Test Keys**: Obtain `Key ID` and `Key Secret` from [Razorpay Dashboard](https://dashboard.razorpay.com/).
+- **JDK 17+** (`java -version`)
+- **Apache Maven 3.8+** (`mvn -version`) or IntelliJ IDEA bundled Maven
+- **Node.js 18+** and **npm 9+** (`node -v`, `npm -v`)
+- **MySQL Server 8.0+** running on `localhost:3306`
+- **Razorpay Test API Keys** ([Razorpay Dashboard](https://dashboard.razorpay.com/))
+- **Groq API Key** ([Groq Console](https://console.groq.com/))
 
 ---
 
-## 🚀 Step-by-Step Setup Guide
+## Local Development Setup
 
-### 1. Database Configuration
+### 1. MySQL Database
 
-Start your local MySQL service and create the application database:
+Create the database in MySQL:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS mydoctor_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS mydatabase CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-> **Note**: Spring Boot Hibernate is set to `spring.jpa.hibernate.ddl-auto=update`, so all tables, foreign keys, and indexes will be automatically generated upon initial backend startup.
+Hibernate (`spring.jpa.hibernate.ddl-auto=update`) automatically creates and updates all schema tables on startup.
 
----
+### 2. Spring Boot Backend
 
-### 2. Backend Setup (Spring Boot)
-
-1. Open a terminal and navigate to the Spring Boot project folder:
+1. Navigate to the backend directory:
    ```bash
    cd mydoctor-backend/mydoctor
    ```
-
-2. Configure `src/main/resources/application.properties` or provide environment variables:
+2. Supply your credentials via environment variables (recommended) or `src/main/resources/application.properties`:
    ```properties
-   # Server Port
    server.port=8080
 
-   # MySQL Connection
-   spring.datasource.url=jdbc:mysql://localhost:3306/mydoctor_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-   spring.datasource.username=root
-   spring.datasource.password=YOUR_MYSQL_PASSWORD
+   spring.datasource.url=${DB_URL:jdbc:mysql://localhost:3306/mydatabase}
+   spring.datasource.username=${DB_USERNAME:root}
+   spring.datasource.password=${DB_PASSWORD:YOUR_MYSQL_PASSWORD}
 
-   # JWT Security Key (HS256 requires 256-bit string)
-   app.jwt.secret=MyDoctorSuperSecretKeyForJWTSigningMustBe256BitsLongForHS256Algorithm
+   app.jwt.secret=${JWT_SECRET:YOUR_BASE64_256_BIT_SECRET}
    app.jwt.expiration-ms=86400000
+   app.cors.allowed-origins=${CORS_ORIGINS:http://localhost:3000}
 
-   # CORS Allowed Origins
-   app.cors.allowed-origins=http://localhost:3000
+   razorpay.key.id=${RAZORPAY_KEY_ID:YOUR_RAZORPAY_KEY_ID}
+   razorpay.key.secret=${RAZORPAY_KEY_SECRET:YOUR_RAZORPAY_KEY_SECRET}
 
-   # Razorpay Gateway Test Credentials
-   razorpay.key.id=YOUR_RAZORPAY_KEY_ID
-   razorpay.key.secret=YOUR_RAZORPAY_KEY_SECRET
+   spring.ai.openai.base-url=${AI_BASE_URL:https://api.groq.com/openai}
+   spring.ai.openai.api-key=${AI_API_KEY:YOUR_GROQ_API_KEY}
+   spring.ai.openai.chat.options.model=openai/gpt-oss-120b
 
-   # Spring AI with Groq (OpenAI-compatible endpoint)
-   spring.ai.openai.base-url=https://api.groq.com/openai
-   spring.ai.openai.api-key=YOUR_GROQ_API_KEY
-   spring.ai.openai.chat.options.model=llama-3.3-70b-versatile
+   app.admin.bootstrap.enabled=${ADMIN_BOOTSTRAP_ENABLED:true}
+   app.admin.bootstrap.name=${ADMIN_NAME:Platform Administrator}
+   app.admin.bootstrap.email=${ADMIN_EMAIL:admin@mydoctor.com}
+   app.admin.bootstrap.password=${ADMIN_PASSWORD:Admin@123}
+   app.admin.bootstrap.phone=${ADMIN_PHONE:+91 98765 43210}
+
+   app.chatbot.cache-ttl-ms=${CHATBOT_CACHE_TTL_MS:600000}
+   app.rate-limit.login.max-requests=${LOGIN_RATE_LIMIT_MAX:5}
+   app.rate-limit.login.window-minutes=${LOGIN_RATE_LIMIT_WINDOW_MINUTES:10}
    ```
-
-3. Build and launch the Spring Boot application:
+3. Run the backend (via IntelliJ IDEA `MyDoctorApplication` or Maven CLI):
    ```bash
    mvn clean spring-boot:run
    ```
-   *The backend will boot up on `http://localhost:8080`.*
+   The API starts at `http://localhost:8080`.
 
----
+### 3. React Frontend
 
-### 3. Frontend Setup (React)
-
-1. Open a new terminal and navigate to the frontend app folder:
+1. Open a second terminal in the React app folder:
    ```bash
    cd mydoctor-frontend/mydoctor-frontend
    ```
-
-2. Install dependencies:
+2. Install packages and start the development server:
    ```bash
    npm install
-   ```
-
-3. Start the React development server:
-   ```bash
    npm start
    ```
-   *The application will launch in your browser at `http://localhost:3000`.*
+   The frontend opens at `http://localhost:3000` and proxies `/api/*` requests to `http://localhost:8080`.
+
+3. Build for production deployment:
+   ```bash
+   npm run build
+   ```
 
 ---
 
-## 🔑 Default Credentials & Seeding
+## Administrator Bootstrapping & Onboarding
 
-On initial backend startup, the `DataInitializer` class automatically creates the default platform administrator:
-
-| Role | Email | Password | Access Path |
-|---|---|---|---|
-| **Administrator** | `admin@mydoctor.com` | `Admin@123` | `/login` ➔ `/admin` |
-
-### Adding Custom Administrators
-You can also manually provision administrators by executing the included SQL script:
-```bash
-mysql -u root -p mydoctor_db < mydoctor-backend/add_admin.sql
-```
-
-### Self-Registration (Doctors & Patients)
-- Visit `http://localhost:3000/register`
-- Select **Patient** to create a personal patient profile and immediately explore doctors and book appointments.
-- Select **Doctor** to specify your specialty, medical license number, and consultation fee to open your doctor dashboard.
+1. **First Startup Bootstrap**: When the database contains zero `ADMIN` users, `DataInitializer` automatically provisions the initial Super-Admin configured by `ADMIN_EMAIL` / `ADMIN_PASSWORD` (default local fallback: `admin@mydoctor.com` / `Admin@123`).
+2. **Registering Additional Administrators**:
+   - Log in as an existing `ADMIN` and use the **Register Admin** action in `/admin/users`, or call `POST /api/admin/register-admin` with `Authorization: Bearer <admin-jwt>`:
+     ```json
+     {
+       "fullName": "Operations Administrator",
+       "email": "ops.admin@mydoctor.com",
+       "password": "StrongPassword@123",
+       "phone": "+91 9876543210"
+     }
+     ```
 
 ---
 
-## 📡 API Reference
+## REST API Reference
 
-### 🔐 Authentication (`/api/auth`)
+### Authentication (`/api/auth`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | Registers a new user (`PATIENT` or `DOCTOR`) | Public |
-| `POST` | `/api/auth/login` | Authenticates credentials and returns JWT token + user payload | Public |
+| `POST` | `/api/auth/register` | Self-register as `PATIENT` or `DOCTOR` (`ADMIN` blocked) | Public |
+| `POST` | `/api/auth/login` | Authenticate & issue JWT (Bucket4j limited: 5 req / 10 min) | Public |
 
-### 👨‍⚕️ Doctors (`/api/doctors` & `/api/doctor`)
+### Doctors (`/api/doctors` & `/api/doctor`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| `GET` | `/api/doctors/list` | List all verified and active doctors | Public |
-| `GET` | `/api/doctors/search?keyword={kw}` | Search doctors by name or clinic location | Public |
-| `GET` | `/api/doctors/specialization?name={name}` | Filter doctors by medical specialization | Public |
-| `GET` | `/api/doctor/profile` | Retrieve logged-in doctor's profile | Doctor |
-| `PUT` | `/api/doctor/profile` | Update profile, bio, fees, and specialization | Doctor |
-| `GET` | `/api/doctor/dashboard` | Doctor dashboard metrics & upcoming schedule | Doctor |
+| `GET` | `/api/doctors/list` | List verified active doctors with aggregated ratings | Public |
+| `GET` | `/api/doctors/search?keyword={kw}` | Search verified doctors by name or specialization | Public |
+| `GET` | `/api/doctors/specialization?name={spec}` | Filter verified doctors by specialization | Public |
+| `GET` | `/api/doctor/profile` | Fetch authenticated doctor's practice profile | `DOCTOR` |
+| `PUT` | `/api/doctor/profile` | Update practice details, fees & home-visit availability | `DOCTOR` |
+| `GET` | `/api/doctor/dashboard` | Fetch doctor appointment KPI counts | `DOCTOR` |
 
-### ⏰ Time Slots (`/api/slots`)
+### Time Slots (`/api/slots`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| `GET` | `/api/slots/available?doctorId={id}&date={date}` | Retrieve available slots for a doctor on a date | Authenticated |
-| `GET` | `/api/slots/my?date={date}` | Doctor retrieves their own scheduled slots | Doctor |
-| `POST` | `/api/slots` | Create a single appointment slot | Doctor |
-| `POST` | `/api/slots/bulk` | Bulk generate slots across start & end times | Doctor |
-| `DELETE` | `/api/slots/{id}` | Delete a slot | Doctor |
-| `PATCH` | `/api/slots/{id}/block` | Toggle slot block status | Doctor |
+| `GET` | `/api/slots/available?doctorId={id}&date={yyyy-MM-dd}` | List upcoming available slots (filters elapsed times today) | Authenticated |
+| `GET` | `/api/slots/my?date={yyyy-MM-dd}` | List doctor's own slots for a date | `DOCTOR` |
+| `POST` | `/api/slots` | Create a single future time slot | `DOCTOR` |
+| `POST` | `/api/slots/bulk` | Bulk-generate future time slots across a date range | `DOCTOR` |
+| `PATCH` | `/api/slots/{id}/block` | Block an unbooked slot | `DOCTOR` |
+| `DELETE` | `/api/slots/{id}` | Delete an unbooked slot | `DOCTOR` |
 
-### 📅 Appointments (`/api/appointments`)
+### Appointments (`/api/appointments`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| `POST` | `/api/appointments/book` | Book an appointment slot | Patient |
-| `GET` | `/api/appointments/my/patient` | Get all patient appointments | Patient |
-| `PATCH` | `/api/appointments/{id}/cancel` | Cancel an appointment | Patient / Doctor / Admin |
-| `GET` | `/api/appointments/my/doctor` | Get all appointments for logged-in doctor | Doctor |
-| `GET` | `/api/appointments/my/doctor/pending` | Get doctor's pending appointment queue | Doctor |
-| `PATCH` | `/api/appointments/{id}/confirm` | Accept & confirm an appointment request | Doctor |
-| `PATCH` | `/api/appointments/{id}/reject` | Reject an appointment with reason notes | Doctor |
-| `PATCH` | `/api/appointments/{id}/complete` | Mark appointment consultation complete | Doctor |
+| `POST` | `/api/appointments/book` | Book a clinic or home-visit appointment & link payment | `PATIENT` |
+| `GET` | `/api/appointments/my/patient` | List logged-in patient's appointments | `PATIENT` |
+| `PATCH` | `/api/appointments/{id}/cancel` | Cancel an upcoming appointment & release time slot | `PATIENT` |
+| `PATCH` | `/api/appointments/{id}/rate` | Submit 1–5 star rating & review on a `COMPLETED` visit | `PATIENT` |
+| `GET` | `/api/appointments/my/doctor` | List logged-in doctor's appointments | `DOCTOR` |
+| `GET` | `/api/appointments/my/doctor/pending` | List pending confirmation queue for doctor | `DOCTOR` |
+| `PATCH` | `/api/appointments/{id}/confirm` | Confirm a pending appointment | `DOCTOR` |
+| `PATCH` | `/api/appointments/{id}/reject` | Reject a pending appointment with reason & release slot | `DOCTOR` |
+| `PATCH` | `/api/appointments/{id}/complete` | Complete a confirmed appointment with clinical notes | `DOCTOR` |
 
-### 🤖 Patient AI Assistant (`/api/patient`)
+### Patient Profile & AI Assistant (`/api/patient`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| `POST` | `/api/patient/chatbot/message` | Process message with Spring AI triage engine | Patient |
-| `GET` | `/api/patient/profile` | Get patient profile details | Patient |
-| `PUT` | `/api/patient/profile` | Update patient profile details | Patient |
-| `GET` | `/api/patient/dashboard` | Patient metrics & pending appointments | Patient |
+| `GET` | `/api/patient/profile` | Fetch extended health record & vitals | `PATIENT` |
+| `PUT` | `/api/patient/profile` | Update vitals, past diseases, medications & contacts | `PATIENT` |
+| `GET` | `/api/patient/dashboard` | Fetch patient dashboard summary metrics | `PATIENT` |
+| `POST` | `/api/patient/chatbot/message` | Send message to cached Spring AI triage assistant | `PATIENT` |
 
-### 💳 Payments (`/api/payments`)
+### Payments (`/api/payments`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| `POST` | `/api/payments/create-order` | Create a Razorpay order for an appointment | Patient |
-| `POST` | `/api/payments/verify` | Verify Razorpay payment signature & update appointment | Patient |
+| `POST` | `/api/payments/create-order` | Create Razorpay order ID for checkout modal | `PATIENT` |
+| `POST` | `/api/payments/verify` | Verify HMAC signature & persist `PAID` settlement | `PATIENT` |
 
-### 🛡️ Admin Management (`/api/admin`)
+### Administration (`/api/admin`)
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| `GET` | `/api/admin/stats` | Platform metrics (users, doctors, revenue, appointments) | Admin |
-| `GET` | `/api/admin/users` | List and search all users with role filtering | Admin |
-| `POST` | `/api/admin/users` | Create user directly from admin console | Admin |
-| `PUT` | `/api/admin/users/{id}` | Update user details | Admin |
-| `PATCH` | `/api/admin/users/{id}/toggle-status` | Enable or disable user account | Admin |
-| `DELETE` | `/api/admin/users/{id}` | Remove user | Admin |
-| `GET` | `/api/admin/doctors` | Doctor management and verification queue | Admin |
-| `PATCH` | `/api/admin/doctors/{id}/verification` | Set doctor verification status | Admin |
-| `GET` | `/api/admin/appointments` | System-wide appointment records | Admin |
-| `PATCH` | `/api/admin/appointments/{id}/status` | Admin status override | Admin |
-| `GET` | `/api/admin/payments` | Financial transactions audit | Admin |
+| `GET` | `/api/admin/stats` | Live platform KPIs, real revenue & booking trends | `ADMIN` |
+| `GET` | `/api/admin/users` | Filter & search users directory | `ADMIN` |
+| `POST` | `/api/admin/users` | Provision a user account | `ADMIN` |
+| `POST` | `/api/admin/register-admin` | Onboard a new `ADMIN` with audit log | `ADMIN` |
+| `PATCH` | `/api/admin/users/{id}/toggle-status` | Activate/suspend account (with last-admin guard) | `ADMIN` |
+| `DELETE` | `/api/admin/users/{id}` | Delete account (with self & last-admin guard) | `ADMIN` |
+| `GET` | `/api/admin/doctors` | List practitioners roster & verification statuses | `ADMIN` |
+| `PATCH` | `/api/admin/doctors/{id}/verification` | Approve or reject a doctor's medical license | `ADMIN` |
+| `PATCH` | `/api/admin/doctors/{id}/toggle-status` | Toggle doctor account active state | `ADMIN` |
+| `GET` | `/api/admin/appointments` | Audit & filter system-wide appointments | `ADMIN` |
+| `PATCH` | `/api/admin/appointments/{id}/status` | Administrative status override | `ADMIN` |
+| `DELETE` | `/api/admin/appointments/{id}` | Delete appointment & restore slot availability | `ADMIN` |
+| `GET` | `/api/admin/payments` | List verified `PAID` Razorpay settlements | `ADMIN` |
 
 ---
 
-## 🌐 Environment Variables
+## Configuration & Environment Variables
 
-You can supply these variables as system environment variables or inside your `.env` / `application.properties`:
-
-| Variable | Description | Default Value |
+| Variable | Purpose | Default |
 |---|---|---|
-| `DB_URL` | JDBC Connection String | `jdbc:mysql://localhost:3306/mydoctor_db?...` |
-| `DB_USERNAME` | MySQL Database Username | `root` |
-| `DB_PASSWORD` | MySQL Database Password | *(empty / your password)* |
-| `JWT_SECRET` | 256-bit Secret Key for signing JWT tokens | Preconfigured 256-bit string |
-| `CORS_ORIGINS` | Allowed origins for cross-origin requests | `http://localhost:3000` |
-| `RAZORPAY_KEY_ID` | Razorpay API Key ID | `rzp_test_...` |
-| `RAZORPAY_KEY_SECRET` | Razorpay API Key Secret | *(Your Razorpay Secret)* |
-| `AI_BASE_URL` | OpenAI-compatible API base URL | `https://api.groq.com/openai` |
-| `AI_API_KEY` | API key for AI chat client | *(Your Groq API key)* |
-| `REACT_APP_API_URL` | Frontend API backend base URL | `""` *(uses React dev proxy)* |
+| `DB_URL` | MySQL JDBC URL | `jdbc:mysql://localhost:3306/mydatabase` |
+| `DB_USERNAME` | MySQL username | `root` |
+| `DB_PASSWORD` | MySQL password | *(configured locally)* |
+| `JWT_SECRET` | Base64 256-bit key for HS256 JWT signing | *(preconfigured local key)* |
+| `CORS_ORIGINS` | Comma-separated allowed frontend origins | `http://localhost:3000` |
+| `RAZORPAY_KEY_ID` | Razorpay key ID | *(your test/live key ID)* |
+| `RAZORPAY_KEY_SECRET` | Razorpay key secret for HMAC verification | *(your key secret)* |
+| `AI_BASE_URL` | OpenAI-compatible LLM base URL | `https://api.groq.com/openai` |
+| `ADMIN_BOOTSTRAP_ENABLED` | Enable initial Super-Admin seeding when 0 admins exist | `true` |
+| `ADMIN_NAME` | Bootstrapped Super-Admin full name | `Platform Administrator` |
+| `ADMIN_EMAIL` | Bootstrapped Super-Admin email | `admin@mydoctor.com` |
+| `ADMIN_PASSWORD` | Bootstrapped Super-Admin password | `Admin@123` |
+| `ADMIN_PHONE` | Bootstrapped Super-Admin phone | `+91 98765 43210` |
+| `CHATBOT_CACHE_TTL_MS` | Safety TTL refresh interval for AI caches (ms) | `600000` (10 min) |
+| `LOGIN_RATE_LIMIT_MAX` | Max login requests allowed per window (Bucket4j) | `5` |
+| `LOGIN_RATE_LIMIT_WINDOW_MINUTES` | Login rate-limit window duration in minutes | `10` |
+| `REACT_APP_API_URL` | Optional frontend API base URL override | `""` *(uses dev proxy)* |
 
 ---
 
-## ❓ Troubleshooting & FAQ
+## License
 
-<details>
-<summary><b>1. MySQL Connection Refused / Access Denied</b></summary>
-
-- Verify that your MySQL server is running:
-  - Windows: Check `services.msc` for `MySQL80` service.
-  - Linux/macOS: `sudo systemctl status mysql` or `brew services list`.
-- Verify credentials in `application.properties`: ensure `spring.datasource.password` matches your local MySQL `root` user password.
-</details>
-
-<details>
-<summary><b>2. Chatbot fallback works, but Groq AI is not responding</b></summary>
-
-- Check that `AI_API_KEY` in `application.properties` is set to an active Groq Cloud API key.
-- The chatbot has a built-in safety net: if the Groq API key is expired or rate-limited, it automatically falls back to the clinical heuristic engine without throwing 500 errors to the patient.
-</details>
-
-<details>
-<summary><b>3. React cannot reach backend (CORS or Network Error)</b></summary>
-
-- By default, `mydoctor-frontend/mydoctor-frontend/package.json` includes `"proxy": "http://localhost:8080"`.
-- Ensure the Spring Boot backend is actively running on port `8080` before starting the frontend.
-</details>
-
-<details>
-<summary><b>4. Port 8080 or Port 3000 is already in use</b></summary>
-
-- **Backend (Port 8080)**: Change `server.port=8081` in `application.properties` and update `"proxy"` in `package.json` to match.
-- **Frontend (Port 3000)**: React will prompt you: *"Would you like to run the app on another port instead? (Y/n)"* — press `Y` to start on port `3001`.
-</details>
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](LICENSE) — feel free to adapt, extend, and use it for your academic, personal, or healthcare innovation projects.
-
----
-
-<p align="center">
-  <b>Built with ❤️ using Spring Boot & React</b><br>
-  <i>Empowering modern digital healthcare solutions.</i>
-</p>
+Released under the MIT License.

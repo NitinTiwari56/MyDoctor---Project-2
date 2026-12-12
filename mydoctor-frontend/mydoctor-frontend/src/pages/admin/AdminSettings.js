@@ -1,123 +1,201 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-  Settings,
   ShieldCheck,
   Server,
   Database,
   Lock,
   CreditCard,
   CheckCircle2,
-  Key,
-  Info
+  Sparkles,
+  UserPlus,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import { EASE_OUT } from '../../components/landing/constants';
 
 export default function AdminSettings() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const services = [
+    { name: 'Spring Boot 3 Core API', status: 'Running', icon: Server, color: '#f1b98a' },
+    { name: 'MySQL RDBMS Cluster', status: 'Connected', icon: Database, color: '#6ee7b7' },
+    { name: 'JWT Auth & Admin Role Guard', status: 'Enforced', icon: Lock, color: '#f1b98a' },
+    { name: 'Spring AI Clinical Assistant (Groq)', status: 'Active', icon: Sparkles, color: '#fbeee3' },
+    { name: 'Razorpay Payment Gateway Node', status: 'Ready', icon: CreditCard, color: '#6ee7b7' },
+  ];
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 1100, margin: '0 auto' }}>
-      {/* Header */}
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--navy)', letterSpacing: '-0.02em' }}>
-          Platform Infrastructure & Settings
-        </h1>
-        <p style={{ color: 'var(--gray-500)', fontSize: '0.92rem' }}>
-          Configuration status, system health parameters, and administrator security profile.
-        </p>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24 }}>
-        {/* System Health */}
-        <div style={{
-          background: 'white',
-          borderRadius: 16,
-          padding: 24,
-          border: '1px solid var(--gray-200)',
-          boxShadow: '0 4px 18px rgba(0,0,0,0.02)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--teal-pale)', color: 'var(--teal)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Server size={20} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--navy)' }}>System Health Status</h3>
-              <p style={{ fontSize: '0.78rem', color: 'var(--gray-500)' }}>Core microservices operational state</p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--gray-50)', borderRadius: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Server size={16} style={{ color: 'var(--indigo)' }} />
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--gray-700)' }}>Spring Boot 3 Core</span>
-              </div>
-              <span className="badge badge-success"><CheckCircle2 size={12} /> Running</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--gray-50)', borderRadius: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Database size={16} style={{ color: 'var(--teal)' }} />
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--gray-700)' }}>MySQL RDBMS Cluster</span>
-              </div>
-              <span className="badge badge-success"><CheckCircle2 size={12} /> Connected</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--gray-50)', borderRadius: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Lock size={16} style={{ color: 'var(--amber)' }} />
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--gray-700)' }}>JWT Auth & Role Guard</span>
-              </div>
-              <span className="badge badge-success"><CheckCircle2 size={12} /> Enforced</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', background: 'var(--gray-50)', borderRadius: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <CreditCard size={16} style={{ color: 'var(--green)' }} />
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--gray-700)' }}>Razorpay Webhook Node</span>
-              </div>
-              <span className="badge badge-success"><CheckCircle2 size={12} /> Ready</span>
-            </div>
+    <>
+      <div className="topbar">
+        <div>
+          <div className="topbar-title">System Infrastructure &amp; Settings</div>
+          <div className="topbar-subtitle">
+            Configuration status, service telemetry &amp; administrator security governance
           </div>
         </div>
 
-        {/* Administrator Profile Info */}
-        <div style={{
-          background: 'white',
-          borderRadius: 16,
-          padding: 24,
-          border: '1px solid var(--gray-200)',
-          boxShadow: '0 4px 18px rgba(0,0,0,0.02)'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'rgba(99,102,241,0.12)', color: 'var(--indigo)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ShieldCheck size={20} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--navy)' }}>Admin Security Profile</h3>
-              <p style={{ fontSize: '0.78rem', color: 'var(--gray-500)' }}>Current authenticated session</p>
-            </div>
-          </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => navigate('/admin/users?action=register-admin')}
+        >
+          <UserPlus size={15} />
+          <span>Register New Admin</span>
+        </button>
+      </div>
 
-          <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(99,102,241,0.05), rgba(139,92,246,0.05))', borderRadius: 12, border: '1px solid rgba(99,102,241,0.12)', marginBottom: 16 }}>
-            <div style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--navy)', marginBottom: 2 }}>{user?.fullName}</div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--indigo)', fontWeight: 600, marginBottom: 8 }}>{user?.email}</div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', color: 'white', padding: '3px 10px', borderRadius: 20, fontSize: '0.72rem', fontWeight: 700 }}>
-              <ShieldCheck size={12} /> {user?.role} ACCESS GRANTED
+      <div className="page">
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
+            gap: 24,
+          }}
+        >
+          {/* System Health Status */}
+          <motion.div
+            className="card"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: EASE_OUT }}
+          >
+            <div className="card-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 12,
+                    background: 'rgba(52, 211, 153, 0.14)',
+                    border: '1px solid rgba(52, 211, 153, 0.3)',
+                    color: '#6ee7b7',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Server size={19} />
+                </div>
+                <div>
+                  <div className="card-title">System Health Status</div>
+                  <div style={{ fontSize: '0.76rem', color: 'rgba(251, 238, 227, 0.55)' }}>
+                    Core backend services operational state
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div style={{ padding: '14px 16px', background: 'var(--gray-50)', borderRadius: 12, fontSize: '0.82rem', color: 'var(--gray-600)', lineHeight: 1.6 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--navy)', marginBottom: 4 }}>
-              <Info size={14} style={{ color: 'var(--indigo)' }} /> Default Credentials Reference
+            <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {services.map((svc) => {
+                const Icon = svc.icon;
+                return (
+                  <div
+                    key={svc.name}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '13px 16px',
+                      background: 'rgba(13, 6, 3, 0.46)',
+                      border: '1px solid rgba(251, 238, 227, 0.14)',
+                      borderRadius: 13,
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+                      <Icon size={16} style={{ color: svc.color }} />
+                      <span style={{ fontSize: '0.86rem', fontWeight: 500, color: '#fbeee3' }}>
+                        {svc.name}
+                      </span>
+                    </div>
+                    <span className="badge badge-confirmed">
+                      <CheckCircle2 size={12} style={{ marginRight: 4 }} /> {svc.status}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-            Platform root administrator account is seeded by default:
-            <div style={{ marginTop: 6, fontFamily: 'monospace', background: 'white', padding: '6px 10px', borderRadius: 6, border: '1px solid var(--gray-200)' }}>
-              admin@mydoctor.com / Admin@123
+          </motion.div>
+
+          {/* Administrator Security Profile */}
+          <motion.div
+            className="card"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.08, duration: 0.45, ease: EASE_OUT }}
+          >
+            <div className="card-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 12,
+                    background: 'rgba(241, 185, 138, 0.15)',
+                    border: '1px solid rgba(241, 185, 138, 0.35)',
+                    color: '#f1b98a',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <ShieldCheck size={19} />
+                </div>
+                <div>
+                  <div className="card-title">Admin Security Profile</div>
+                  <div style={{ fontSize: '0.76rem', color: 'rgba(251, 238, 227, 0.55)' }}>
+                    Current authenticated administrator session
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+
+            <div className="card-body">
+              <div
+                style={{
+                  padding: '18px 20px',
+                  background:
+                    'linear-gradient(135deg, rgba(241, 185, 138, 0.14) 0%, rgba(193, 79, 9, 0.1) 100%)',
+                  borderRadius: 15,
+                  border: '1px solid rgba(241, 185, 138, 0.32)',
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: '"Inter Tight", sans-serif',
+                    fontSize: '1.25rem',
+                    fontWeight: 500,
+                    color: '#fbeee3',
+                    marginBottom: 3,
+                  }}
+                >
+                  {user?.fullName || 'Platform Administrator'}
+                </div>
+                <div style={{ fontSize: '0.84rem', color: '#f1b98a', marginBottom: 12 }}>
+                  {user?.email}
+                </div>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    background: '#f6ece2',
+                    color: '#1d110a',
+                    padding: '4px 12px',
+                    borderRadius: 99,
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.04em',
+                  }}
+                >
+                  <ShieldCheck size={13} /> {user?.role || 'ADMIN'} ACCESS GRANTED
+                </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

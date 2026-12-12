@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { getPatientAppts, cancelAppointment } from '../../services/api';
-import { CalendarCheck, Clock, Home, MapPin, AlertTriangle, X, CreditCard } from 'lucide-react';
+import { getPatientAppts, cancelAppointment, rateAppointment } from '../../services/api';
+import { CalendarCheck, Clock, Home, MapPin, AlertTriangle, X, CreditCard, Star } from 'lucide-react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -53,12 +53,12 @@ function ConfirmModal({ message, onConfirm, onClose, loading }) {
             <AlertTriangle size={26} style={{ color: '#f43f5e' }} />
           </div>
           <h3 style={{
-            fontFamily: 'var(--font-display)', fontSize: '1.2rem',
-            color: 'var(--navy)', marginBottom: 8,
+            fontFamily: '"Inter Tight", "Inter", sans-serif', fontSize: '1.25rem',
+            color: '#fbeee3', marginBottom: 8,
           }}>
             Cancel Appointment?
           </h3>
-          <p style={{ color: 'var(--gray-500)', fontSize: '.87rem', lineHeight: 1.5 }}>
+          <p style={{ color: 'rgba(251,238,227,0.65)', fontSize: '.87rem', lineHeight: 1.5 }}>
             {message}
           </p>
           <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
@@ -86,12 +86,156 @@ function ConfirmModal({ message, onConfirm, onClose, loading }) {
   );
 }
 
+/* ── Rate Completed Consultation Modal ── */
+function RateDoctorModal({ appointment, onClose, onSaved }) {
+  const [rating, setRating] = useState(appointment.patientRating || 5);
+  const [hovered, setHovered] = useState(0);
+  const [review, setReview] = useState(appointment.patientReview || '');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await rateAppointment(appointment.id, { rating, review });
+      toast.success('Thank you for rating your consultation!');
+      onSaved();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not submit rating');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const activeScore = hovered || rating;
+
+  return (
+    <motion.div
+      className="modal-overlay"
+      onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <motion.div
+        className="modal"
+        style={{ maxWidth: 420 }}
+        onClick={(e) => e.stopPropagation()}
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 15, scale: 0.97 }}
+        transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+      >
+        <div className="modal-header">
+          <div>
+            <h3>Rate Consultation</h3>
+            <p style={{ color: 'rgba(251,238,227,0.6)', fontSize: '.82rem', marginTop: 4 }}>
+              Dr. {appointment.doctorName} ·{' '}
+              <span style={{ color: '#f1b98a', fontWeight: 550 }}>
+                {appointment.doctorSpecialization}
+              </span>
+            </p>
+          </div>
+          <button type="button" className="modal-close" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="modal-body">
+          <form onSubmit={handleSubmit}>
+            <div style={{ textAlign: 'center', marginBottom: 18 }}>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  gap: 8,
+                  padding: '10px 16px',
+                  borderRadius: 14,
+                  background: 'rgba(13,6,3,0.45)',
+                  border: '1px solid rgba(251,238,227,0.16)',
+                }}
+              >
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    onMouseEnter={() => setHovered(star)}
+                    onMouseLeave={() => setHovered(0)}
+                    onClick={() => setRating(star)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      padding: 2,
+                      transform: activeScore >= star ? 'scale(1.12)' : 'scale(1)',
+                      transition: 'transform 0.15s ease',
+                    }}
+                    aria-label={`Rate ${star} out of 5`}
+                  >
+                    <Star
+                      size={26}
+                      style={{
+                        color:
+                          activeScore >= star
+                            ? '#f1b98a'
+                            : 'rgba(251,238,227,0.22)',
+                        fill: activeScore >= star ? '#f1b98a' : 'none',
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+              <div
+                style={{
+                  marginTop: 8,
+                  fontSize: '.8rem',
+                  color: '#f1b98a',
+                  fontWeight: 500,
+                }}
+              >
+                {activeScore} out of 5 stars
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Feedback (optional)</label>
+              <textarea
+                className="form-textarea"
+                placeholder="Share your experience with the doctor..."
+                value={review}
+                onChange={(e) => setReview(e.target.value)}
+                style={{ minHeight: 82 }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-full"
+                onClick={onClose}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary btn-full"
+                disabled={submitting}
+              >
+                {submitting ? <span className="spinner" /> : 'Submit Rating'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 const statusColors = {
-  PENDING: '#f59e0b',
-  CONFIRMED: '#10b981',
-  COMPLETED: '#6366f1',
-  CANCELLED: '#94a3b8',
-  REJECTED: '#f43f5e',
+  PENDING: '#f1b98a',
+  CONFIRMED: '#34d399',
+  COMPLETED: '#fbeee3',
+  CANCELLED: 'rgba(251,238,227,0.35)',
+  REJECTED: '#fb7185',
 };
 
 export default function MyAppointments() {
@@ -100,6 +244,7 @@ export default function MyAppointments() {
   const [filter, setFilter]     = useState('ALL');
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling]     = useState(false);
+  const [rateTarget, setRateTarget]     = useState(null);
 
   const load = () => {
     setLoading(true);
@@ -145,8 +290,8 @@ export default function MyAppointments() {
               {t !== 'ALL' && (
                 <span style={{
                   fontSize: '.68rem', fontWeight: 650,
-                  background: filter === t ? 'rgba(99,102,241,.1)' : 'var(--gray-100)',
-                  color: filter === t ? 'var(--indigo)' : 'var(--gray-400)',
+                  background: filter === t ? 'rgba(241,185,138,.22)' : 'rgba(251,238,227,.08)',
+                  color: filter === t ? '#f1b98a' : 'rgba(251,238,227,.55)',
                   padding: '1px 6px', borderRadius: 99, marginLeft: 5,
                   transition: 'all .2s',
                 }}>
@@ -195,27 +340,27 @@ export default function MyAppointments() {
                       <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
                         {/* Doctor Avatar */}
                         <div style={{
-                          width: 46, height: 46, borderRadius: 10,
-                          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                          width: 46, height: 46, borderRadius: 11,
+                          background: 'linear-gradient(135deg, rgba(241,185,138,.25), rgba(193,79,9,.35))',
+                          border: '1px solid rgba(241,185,138,.4)',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          color: 'white', fontFamily: 'var(--font-display)',
-                          fontSize: '.95rem', flexShrink: 0,
-                          boxShadow: '0 3px 12px rgba(99,102,241,.25)',
+                          color: '#fbeee3', fontFamily: '"Inter Tight", sans-serif',
+                          fontWeight: 600, fontSize: '.92rem', flexShrink: 0,
                         }}>
                           {a.doctorName?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                         </div>
 
                         <div>
                           <div style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: '1.02rem', color: 'var(--navy)',
+                            fontFamily: '"Inter Tight", "Inter", sans-serif',
+                            fontWeight: 500, fontSize: '1.05rem', color: '#fbeee3',
                           }}>
                             Dr. {a.doctorName}
                           </div>
                           <div style={{
-                            fontSize: '.76rem', color: 'var(--indigo)',
+                            fontSize: '.74rem', color: '#f1b98a',
                             fontWeight: 600, textTransform: 'uppercase',
-                            letterSpacing: '.05em',
+                            letterSpacing: '.06em',
                           }}>
                             {a.doctorSpecialization}
                           </div>
@@ -223,7 +368,7 @@ export default function MyAppointments() {
                           {/* Meta info */}
                           <div style={{
                             display: 'flex', gap: 14, marginTop: 10,
-                            fontSize: '.8rem', color: 'var(--gray-500)', flexWrap: 'wrap',
+                            fontSize: '.8rem', color: 'rgba(251,238,227,0.65)', flexWrap: 'wrap',
                           }}>
                             {a.appointmentDate && (
                               <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -249,7 +394,7 @@ export default function MyAppointments() {
                               marginTop: 10, fontSize: '.8rem', color: 'var(--gray-400)',
                               display: 'flex', alignItems: 'center', gap: 5,
                             }}>
-                              📋 {a.reasonForVisit}
+                              Reason: {a.reasonForVisit}
                             </div>
                           )}
 
@@ -259,13 +404,13 @@ export default function MyAppointments() {
                               animate={{ opacity: 1, y: 0 }}
                               style={{
                                 marginTop: 8, fontSize: '.8rem',
-                                background: 'linear-gradient(135deg, rgba(99,102,241,.06), rgba(139,92,246,.04))',
-                                color: 'var(--indigo)',
+                                background: 'rgba(241,185,138,.1)',
+                                color: '#f1b98a',
                                 padding: '8px 12px', borderRadius: 8,
-                                border: '1px solid rgba(99,102,241,.1)',
+                                border: '1px solid rgba(241,185,138,.25)',
                               }}
                             >
-                              💊 {a.doctorNotes}
+                              Doctor notes: {a.doctorNotes}
                             </motion.div>
                           )}
 
@@ -281,8 +426,21 @@ export default function MyAppointments() {
                                 border: '1px solid rgba(244,63,94,.1)',
                               }}
                             >
-                              ❌ {a.rejectionReason}
+                              Rejected: {a.rejectionReason}
                             </motion.div>
+                          )}
+
+                          {a.patientReview && (
+                            <div
+                              style={{
+                                marginTop: 8,
+                                fontSize: '.78rem',
+                                color: 'rgba(251,238,227,0.7)',
+                                fontStyle: 'italic',
+                              }}
+                            >
+                              &ldquo;{a.patientReview}&rdquo;
+                            </div>
                           )}
                         </div>
                       </div>
@@ -307,6 +465,31 @@ export default function MyAppointments() {
                             <CreditCard size={11} />
                             {a.paymentStatus === 'PAID' ? 'Paid' : 'Payment Pending'}
                           </span>
+                        )}
+                        {a.status === 'COMPLETED' && (
+                          a.patientRating ? (
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => setRateTarget(a)}
+                              title="Click to update your rating"
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                            >
+                              <Star size={12} style={{ color: '#f1b98a', fill: '#f1b98a' }} />
+                              Rated {a.patientRating}/5
+                            </button>
+                          ) : (
+                            <motion.button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => setRateTarget(a)}
+                              whileHover={{ scale: 1.04 }}
+                              whileTap={{ scale: 0.96 }}
+                              style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}
+                            >
+                              <Star size={13} /> Rate Doctor
+                            </motion.button>
+                          )
                         )}
                         {['PENDING', 'CONFIRMED'].includes(a.status) && (
                           <motion.button
@@ -336,6 +519,20 @@ export default function MyAppointments() {
             onConfirm={handleCancel}
             onClose={() => setCancelTarget(null)}
             loading={cancelling}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Rate Doctor Modal */}
+      <AnimatePresence>
+        {rateTarget && (
+          <RateDoctorModal
+            appointment={rateTarget}
+            onClose={() => setRateTarget(null)}
+            onSaved={() => {
+              setRateTarget(null);
+              load();
+            }}
           />
         )}
       </AnimatePresence>

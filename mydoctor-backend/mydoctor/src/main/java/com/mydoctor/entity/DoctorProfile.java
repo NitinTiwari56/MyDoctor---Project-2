@@ -36,11 +36,11 @@ public class DoctorProfile {
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean verified = true; // default true for existing seed data
+    private boolean verified = false; // default true for existing seed data
 
     @Column(length = 20)
     @Builder.Default
-    private String verificationStatus = "APPROVED"; // PENDING, APPROVED, REJECTED
+    private String verificationStatus = "PENDING"; // PENDING, APPROVED, REJECTED
 
     @Column(nullable = false)
     @Builder.Default

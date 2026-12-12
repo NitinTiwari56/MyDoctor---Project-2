@@ -2,6 +2,7 @@ package com.mydoctor.service;
 
 import com.mydoctor.dto.request.AppointmentActionRequest;
 import com.mydoctor.dto.request.BookAppointmentRequest;
+import com.mydoctor.dto.request.RateAppointmentRequest;
 import com.mydoctor.dto.response.AppointmentResponse;
 
 import java.util.List;
@@ -10,6 +11,7 @@ public interface AppointmentService {
     // Patient actions
     AppointmentResponse bookAppointment(Long patientUserId, BookAppointmentRequest request);
     AppointmentResponse cancelAppointment(Long patientUserId, Long appointmentId);
+    AppointmentResponse rateAppointment(Long patientUserId, Long appointmentId, RateAppointmentRequest request);
     List<AppointmentResponse> getPatientAppointments(Long patientUserId);
 
     // Doctor actions

@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -21,4 +22,9 @@ public class PatientProfileResponse {
     private String emergencyContactPhone;
     private String medicalHistory;
     private String allergies;
+    private String pastDiseases;
+    private String currentMedications;
+    private Double heightCm;
+    private Double weightKg;
+    private LocalDateTime memberSince;
 }

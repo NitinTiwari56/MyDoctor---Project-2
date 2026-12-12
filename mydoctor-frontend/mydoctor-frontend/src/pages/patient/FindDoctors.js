@@ -7,15 +7,14 @@ import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 30, scale: 0.97 },
+  hidden: { opacity: 0, y: 26, scale: 0.97 },
   visible: (i) => ({
     opacity: 1, y: 0, scale: 1,
-    transition: { delay: i * 0.06, duration: 0.4, ease: [0.4, 0, 0.2, 1] },
+    transition: { delay: i * 0.06, duration: 0.45, ease: [0.16, 1, 0.3, 1] },
   }),
   hover: {
     y: -6,
-    boxShadow: '0 20px 50px rgba(99,102,241,.15), 0 8px 20px rgba(0,0,0,.08)',
-    transition: { duration: 0.25 },
+    transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
@@ -23,11 +22,13 @@ function DoctorCard({ doc, onBook, index }) {
   const cleanName = (doc.fullName || '').replace(/^Dr\.?\s*/i, '');
   const initials = cleanName.split(' ').map(n => n[0]).filter(Boolean).join('').slice(0, 2).toUpperCase() || 'DR';
   const displayName = doc.fullName?.startsWith('Dr.') ? doc.fullName : `Dr. ${doc.fullName}`;
-  const rating = (4 + ((doc.doctorProfileId || 1) % 10) / 10).toFixed(1);
+  const totalRatings = Number(doc.totalRatings || 0);
+  const hasRatings = totalRatings > 0 && doc.averageRating != null;
+  const avgRating = hasRatings ? Number(doc.averageRating) : 0;
 
   return (
     <motion.div
-      className="doctor-card"
+      className="doctor-card fd-glass-card"
       custom={index}
       variants={cardVariants}
       initial="hidden"
@@ -39,8 +40,8 @@ function DoctorCard({ doc, onBook, index }) {
       {/* Gradient accent bar */}
       <div style={{
         position: 'absolute', top: 0, left: 0, right: 0, height: 3,
-        background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa)',
-        borderRadius: '14px 14px 0 0',
+        background: 'linear-gradient(90deg, #f1b98a, #c14f09, #fbeee3)',
+        borderRadius: '20px 20px 0 0',
         opacity: 0, transition: 'opacity .25s',
       }} className="accent-bar" />
 
@@ -70,17 +71,31 @@ function DoctorCard({ doc, onBook, index }) {
             <Briefcase size={11} style={{ verticalAlign: 'middle', marginRight: 3 }} />
             {doc.experienceYears} yrs experience · {doc.qualifications}
           </div>
-          {/* Star rating */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 4 }}>
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} size={11} style={{
-                color: i < Math.floor(rating) ? '#f59e0b' : '#e2e8f0',
-                fill: i < Math.floor(rating) ? '#f59e0b' : 'none',
-              }} />
-            ))}
-            <span style={{ fontSize: '.7rem', color: 'var(--gray-400)', marginLeft: 3, fontWeight: 600 }}>
-              {rating}
-            </span>
+          {/* Real patient rating */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 5 }}>
+            {hasRatings ? (
+              <>
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} size={11} style={{
+                    color: i < Math.round(avgRating) ? '#f1b98a' : 'rgba(251,238,227,0.2)',
+                    fill: i < Math.round(avgRating) ? '#f1b98a' : 'none',
+                  }} />
+                ))}
+                <span style={{ fontSize: '.72rem', color: '#fbeee3', marginLeft: 2, fontWeight: 600 }}>
+                  {avgRating.toFixed(1)}
+                </span>
+                <span style={{ fontSize: '.68rem', color: 'rgba(251,238,227,0.55)' }}>
+                  ({totalRatings} {totalRatings === 1 ? 'review' : 'reviews'})
+                </span>
+              </>
+            ) : (
+              <>
+                <Star size={11} style={{ color: 'rgba(251,238,227,0.38)' }} />
+                <span style={{ fontSize: '.71rem', color: 'rgba(251,238,227,0.52)', fontWeight: 500 }}>
+                  No ratings yet
+                </span>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -92,7 +107,7 @@ function DoctorCard({ doc, onBook, index }) {
           </span>
         )}
         {doc.acceptsHomeVisits && (
-          <span className="doctor-meta-item" style={{ color: 'var(--teal)', fontWeight: 550 }}>
+          <span className="doctor-meta-item" style={{ color: '#6ee7b7', fontWeight: 550 }}>
             <Home size={12} />Home visits
           </span>
         )}
@@ -162,8 +177,8 @@ function BookingModal({ doctor, onClose, onSuccess }) {
         description: orderData.description,
         order_id: orderData.orderId,
         theme: {
-          color: '#6366f1',
-          backdrop_color: 'rgba(0,0,0,0.6)',
+          color: '#c14f09',
+          backdrop_color: 'rgba(13,6,3,0.75)',
         },
         prefill: {
           name: orderData.doctorName,
@@ -224,7 +239,7 @@ function BookingModal({ doctor, onClose, onSuccess }) {
         razorpayPaymentId: paymentResult.razorpayPaymentId,
       });
 
-      toast.success('Payment successful & Appointment booked! 🎉');
+      toast.success('Payment successful & Appointment booked!');
       // Brief delay to show success animation
       setTimeout(() => onSuccess(), 1200);
     } catch (err) {
@@ -233,7 +248,7 @@ function BookingModal({ doctor, onClose, onSuccess }) {
       if (msg !== 'Payment cancelled by user') {
         toast.error(msg);
       } else {
-        toast('Payment was cancelled', { icon: '🚫' });
+        toast('Payment was cancelled');
       }
     } finally {
       setLoading(false);
@@ -260,8 +275,8 @@ function BookingModal({ doctor, onClose, onSuccess }) {
         <div className="modal-header">
           <div>
             <h3>Book Appointment</h3>
-            <p style={{ color: 'var(--gray-400)', fontSize: '.82rem', marginTop: 4 }}>
-              Dr. {doctor.fullName} · <span style={{ color: 'var(--indigo)', fontWeight: 550 }}>{doctor.specialization}</span>
+            <p style={{ color: 'rgba(251,238,227,0.6)', fontSize: '.82rem', marginTop: 4 }}>
+              Dr. {doctor.fullName} · <span style={{ color: '#f1b98a', fontWeight: 550 }}>{doctor.specialization}</span>
             </p>
           </div>
           <motion.button
@@ -302,8 +317,8 @@ function BookingModal({ doctor, onClose, onSuccess }) {
                 >
                   <CheckCircle size={36} style={{ color: 'white' }} />
                 </motion.div>
-                <h3 style={{ fontSize: '1.2rem', color: 'var(--gray-900)', margin: 0 }}>Payment Successful!</h3>
-                <p style={{ color: 'var(--gray-400)', fontSize: '.85rem', marginTop: 8 }}>
+                <h3 style={{ fontSize: '1.2rem', color: '#fbeee3', margin: 0 }}>Payment Successful!</h3>
+                <p style={{ color: 'rgba(251,238,227,0.6)', fontSize: '.85rem', marginTop: 8 }}>
                   Your appointment is being booked...
                 </p>
                 <div className="spinner spinner-dark" style={{ marginTop: 16, width: 22, height: 22 }} />
@@ -327,16 +342,16 @@ function BookingModal({ doctor, onClose, onSuccess }) {
                   transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
                   style={{
                     width: 56, height: 56, borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                    background: 'linear-gradient(135deg, #f1b98a, #c14f09)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    boxShadow: '0 8px 30px rgba(99,102,241,.35)',
+                    boxShadow: '0 8px 30px rgba(193,79,9,.35)',
                     marginBottom: 20,
                   }}
                 >
-                  <CreditCard size={26} style={{ color: 'white' }} />
+                  <CreditCard size={26} style={{ color: '#150a05' }} />
                 </motion.div>
-                <h3 style={{ fontSize: '1.1rem', color: 'var(--gray-900)', margin: 0 }}>Processing Payment</h3>
-                <p style={{ color: 'var(--gray-400)', fontSize: '.82rem', marginTop: 8 }}>
+                <h3 style={{ fontSize: '1.1rem', color: '#fbeee3', margin: 0 }}>Processing Payment</h3>
+                <p style={{ color: 'rgba(251,238,227,0.6)', fontSize: '.82rem', marginTop: 8 }}>
                   Complete the payment in the Razorpay window...
                 </p>
               </motion.div>
@@ -449,8 +464,8 @@ function BookingModal({ doctor, onClose, onSuccess }) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2 }}
                   style={{
-                    background: 'linear-gradient(135deg, rgba(99,102,241,.06), rgba(139,92,246,.06))',
-                    border: '1px solid rgba(99,102,241,.15)',
+                    background: 'rgba(241,185,138,.08)',
+                    border: '1px solid rgba(241,185,138,.25)',
                     borderRadius: 12,
                     padding: '14px 16px',
                     marginTop: 8,
@@ -458,20 +473,21 @@ function BookingModal({ doctor, onClose, onSuccess }) {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <div style={{
                         width: 34, height: 34, borderRadius: 8,
-                        background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
+                        background: 'rgba(241,185,138,.18)',
+                        border: '1px solid rgba(241,185,138,.35)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                       }}>
-                        <CreditCard size={16} style={{ color: 'white' }} />
+                        <CreditCard size={16} style={{ color: '#f1b98a' }} />
                       </div>
                       <div>
-                        <div style={{ fontSize: '.78rem', color: 'var(--gray-400)', fontWeight: 500 }}>Consultation Fee</div>
-                        <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--gray-900)' }}>₹{fee}</div>
+                        <div style={{ fontSize: '.78rem', color: 'rgba(251,238,227,0.6)', fontWeight: 500 }}>Consultation Fee</div>
+                        <div style={{ fontSize: '1.15rem', fontWeight: 700, color: '#fbeee3' }}>₹{fee}</div>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '.72rem', color: '#10b981', fontWeight: 600 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '.72rem', color: '#6ee7b7', fontWeight: 600 }}>
                       <Shield size={12} />
                       Secure Payment
                     </div>
@@ -494,7 +510,6 @@ function BookingModal({ doctor, onClose, onSuccess }) {
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     style={{
-                      background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                     }}
                   >
@@ -522,6 +537,7 @@ export default function FindDoctors() {
   const [keyword, setKeyword]   = useState(initialKeyword);
   const [loading, setLoading]   = useState(true);
   const [booking, setBooking]   = useState(null);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
 
   const load = (searchVal) => {
     const term = (searchVal !== undefined ? searchVal : keyword).trim();
@@ -539,22 +555,40 @@ export default function FindDoctors() {
     }
   }, [initialKeyword]); // eslint-disable-line
 
+  const handleStageMouseMove = (e) => {
+    const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * -14;
+    const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * -10;
+    setParallax({ x: nx, y: ny });
+  };
+
   return (
-    <>
-      <div className="topbar">
+    <div className="fd-page-shell" onMouseMove={handleStageMouseMove}>
+      {/* Fixed 3D Clinical Scene Backdrop (Doctor treating patient in 3D) */}
+      <div className="fd-bg-stage" aria-hidden="true">
+        <div
+          className="fd-bg-image"
+          style={{
+            backgroundImage: `url("${process.env.PUBLIC_URL || ''}/doctor-treating-3d.jpg")`,
+            transform: `scale(1.05) translate3d(${parallax.x}px, ${parallax.y}px, 0)`,
+          }}
+        />
+        <div className="fd-bg-veil" />
+      </div>
+
+      <div className="topbar fd-glass-topbar">
         <div>
           <div className="topbar-title">Find Doctors</div>
-          <div className="topbar-subtitle">Search by name or specialization</div>
+          <div className="topbar-subtitle">Search verified specialists by name or specialization</div>
         </div>
       </div>
 
-      <div className="page">
-        {/* Premium Search Bar */}
+      <div className="page fd-foreground">
+        {/* Frosted Glass Search Bar */}
         <motion.div
-          className="search-bar"
+          className="search-bar fd-glass-search"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.35 }}
         >
           <div className="search-input-wrap">
             <Search size={16} />
@@ -568,7 +602,7 @@ export default function FindDoctors() {
           </div>
           <motion.button
             className="btn btn-primary"
-            onClick={load}
+            onClick={() => load()}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
           >
@@ -579,11 +613,11 @@ export default function FindDoctors() {
         {loading ? (
           <div style={{ textAlign: 'center', padding: 80 }}>
             <div className="spinner spinner-dark" style={{ width: 28, height: 28 }} />
-            <p style={{ color: 'var(--gray-400)', fontSize: '.85rem', marginTop: 14 }}>Finding doctors...</p>
+            <p style={{ color: 'rgba(251,238,227,0.7)', fontSize: '.85rem', marginTop: 14 }}>Finding doctors...</p>
           </div>
         ) : doctors.length === 0 ? (
           <motion.div
-            className="empty-state"
+            className="empty-state fd-glass-empty"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
           >
@@ -595,7 +629,7 @@ export default function FindDoctors() {
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
-            gap: 18,
+            gap: 20,
           }}>
             {doctors.map((d, i) => (
               <DoctorCard key={d.doctorProfileId} doc={d} onBook={setBooking} index={i} />
@@ -613,6 +647,6 @@ export default function FindDoctors() {
           />
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }

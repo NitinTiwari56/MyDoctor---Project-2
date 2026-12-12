@@ -75,6 +75,9 @@ public class PatientController {
             @Valid @RequestBody ChatMessageRequest request) {
         return ResponseEntity.ok(
                 ApiResponse.success("AI response generated",
-                        chatbotService.processPatientMessage(currentUser.getId(), request)));
+                        chatbotService.processPatientMessage(
+                                currentUser.getId(),
+                                currentUser.getFullName(),
+                                request)));
     }
 }

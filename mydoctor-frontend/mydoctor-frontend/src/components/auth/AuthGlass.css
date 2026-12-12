@@ -1,0 +1,557 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MyDoctor — Centered Frosted Glass Auth Theme (Matches Landing Page Palette)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.ag-stage {
+  --stage: #150a05;
+  --ink: #fbeee3;
+  --apricot: #f1b98a;
+  --muted: rgba(251, 238, 227, 0.6);
+  --line: rgba(251, 238, 227, 0.22);
+  --cream: #f6ece2;
+  --cream-ink: #1d110a;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 84px 20px 36px;
+  overflow: hidden;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reuse .sv-bg / .sv-vid behind auth stage */
+.ag-stage .sv-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--stage);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.ag-stage .sv-vid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s linear;
+  pointer-events: none;
+}
+
+.ag-stage .sv-vid.on {
+  opacity: 1;
+}
+
+.ag-stage .sv-shade {
+  display: none;
+}
+
+/* Soft dark radial veil so the glass card reads crisply over the bright pearl helix */
+.ag-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(21, 10, 5, 0.36) 0%,
+      rgba(21, 10, 5, 0.64) 100%
+    );
+}
+
+/* ── Top Bar (Logo + Back to Home Pill) ── */
+.ag-topbar-logo {
+  position: fixed;
+  left: 38px;
+  top: 22px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  mix-blend-mode: difference;
+}
+
+.ag-topbar-logo svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.ag-back-pill {
+  position: fixed;
+  right: 36px;
+  top: 20px;
+  z-index: 10;
+  height: 40px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(21, 10, 5, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.35s var(--ease);
+}
+
+.ag-back-pill:hover {
+  background: rgba(21, 10, 5, 0.65);
+  border-color: rgba(251, 238, 227, 0.42);
+  transform: translateY(-1px);
+}
+
+/* ── Centered Frosted Glass Window ── */
+.ag-window {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100svh - 116px);
+  overflow-y: auto;
+  padding: 32px 32px 28px;
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(251, 238, 227, 0.11) 0%,
+    rgba(32, 16, 9, 0.48) 42%,
+    rgba(16, 8, 4, 0.62) 100%
+  );
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(251, 238, 227, 0.24);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.65),
+    0 8px 24px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 248, 240, 0.26),
+    inset 0 0 0 0.5px rgba(251, 238, 227, 0.08);
+}
+
+.ag-window.wide {
+  max-width: 490px;
+}
+
+/* Subtle glass scrollbar for expanded Doctor registration */
+.ag-window::-webkit-scrollbar {
+  width: 5px;
+}
+
+.ag-window::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ag-window::-webkit-scrollbar-thumb {
+  background: rgba(251, 238, 227, 0.22);
+  border-radius: 99px;
+}
+
+.ag-window::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 185, 138, 0.45);
+}
+
+/* ── Top Sign In / Sign Up Mode Switcher Tabs ── */
+.ag-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  border-radius: 13px;
+  background: rgba(12, 5, 2, 0.45);
+  border: 1px solid rgba(251, 238, 227, 0.14);
+}
+
+.ag-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.25s ease, background 0.25s ease;
+}
+
+.ag-tab:hover {
+  color: var(--ink);
+}
+
+.ag-tab.active {
+  background: rgba(251, 238, 227, 0.14);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 240, 0.18);
+}
+
+/* ── Window Header ── */
+.ag-header {
+  margin-bottom: 22px;
+}
+
+.ag-header h2 {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.ag-header h2 span {
+  color: var(--apricot);
+}
+
+.ag-header p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* ── Error Alert ── */
+.ag-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: #fecdd3;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* ── Patient / Doctor Role Toggle ── */
+.ag-role-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ag-role-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 238, 227, 0.16);
+  background: rgba(21, 10, 5, 0.35);
+  color: var(--muted);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.ag-role-btn:hover {
+  border-color: rgba(251, 238, 227, 0.32);
+  color: var(--ink);
+}
+
+.ag-role-btn.active {
+  background: rgba(241, 185, 138, 0.16);
+  border-color: var(--apricot);
+  color: var(--ink);
+  box-shadow: 0 0 20px rgba(241, 185, 138, 0.12);
+}
+
+.ag-role-btn.active svg {
+  color: var(--apricot);
+}
+
+/* ── Form Fields ── */
+.ag-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ag-field {
+  margin-bottom: 15px;
+}
+
+.ag-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(251, 238, 227, 0.78);
+  margin-bottom: 6px;
+}
+
+.ag-input-wrap {
+  position: relative;
+}
+
+.ag-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 238, 227, 0.18);
+  background: rgba(13, 6, 3, 0.46);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ag-input::placeholder {
+  color: rgba(251, 238, 227, 0.32);
+}
+
+.ag-input:focus {
+  border-color: var(--apricot);
+  background: rgba(13, 6, 3, 0.66);
+  box-shadow: 0 0 0 3px rgba(241, 185, 138, 0.14);
+}
+
+/* Fix browser autofill white background on dark glass */
+.ag-input:-webkit-autofill,
+.ag-input:-webkit-autofill:hover,
+.ag-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fbeee3;
+  -webkit-box-shadow: 0 0 0 1000px #1b0e08 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.ag-pw-btn {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: rgba(251, 238, 227, 0.5);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+}
+
+.ag-pw-btn:hover {
+  color: var(--apricot);
+}
+
+/* ── Doctor Section Divider & Home Visits Switch ── */
+.ag-divider {
+  height: 1px;
+  background: rgba(251, 238, 227, 0.16);
+  margin: 16px 0 14px;
+}
+
+.ag-section-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--apricot);
+  margin: 0 0 14px;
+}
+
+.ag-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 238, 227, 0.16);
+  background: rgba(13, 6, 3, 0.38);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.ag-switch-row.on {
+  border-color: rgba(241, 185, 138, 0.45);
+  background: rgba(241, 185, 138, 0.1);
+}
+
+.ag-switch-track {
+  width: 38px;
+  height: 21px;
+  border-radius: 99px;
+  background: rgba(251, 238, 227, 0.2);
+  position: relative;
+  transition: background 0.25s ease;
+  flex-shrink: 0;
+}
+
+.ag-switch-row.on .ag-switch-track {
+  background: var(--apricot);
+}
+
+.ag-switch-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #1d110a;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  transition: left 0.25s var(--ease), background 0.25s ease;
+}
+
+.ag-switch-row:not(.on) .ag-switch-thumb {
+  background: var(--ink);
+}
+
+.ag-switch-row.on .ag-switch-thumb {
+  left: 20px;
+}
+
+.ag-switch-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* ── Signature Cream Submit CTA (matches landing page CTA) ── */
+.ag-submit {
+  width: 100%;
+  height: 48px;
+  margin-top: 8px;
+  padding: 0 6px 0 22px;
+  border: none;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--cream-ink);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform 0.45s var(--ease), background 0.25s ease, opacity 0.2s ease;
+}
+
+.ag-submit:hover:not(:disabled) {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.ag-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ag-submit-sq {
+  width: 42px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.ag-submit-sq svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ag-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(29, 17, 10, 0.22);
+  border-top-color: #1d110a;
+  border-radius: 50%;
+  animation: svSpin 0.75s linear infinite;
+  margin: 0 auto;
+}
+
+/* ── Footer Switch Link ── */
+.ag-footer {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.ag-footer a {
+  color: var(--apricot);
+  text-decoration: none;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.ag-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ── Mobile Responsive Adjustments ── */
+@media (max-width: 640px) {
+  .ag-stage {
+    padding: 76px 16px 24px;
+  }
+
+  .ag-topbar-logo {
+    left: 18px;
+    top: 18px;
+    font-size: 20px;
+  }
+
+  .ag-topbar-logo svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ag-back-pill {
+    right: 16px;
+    top: 15px;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 12.5px;
+  }
+
+  .ag-window {
+    padding: 24px 20px 22px;
+    border-radius: 20px;
+    max-height: calc(100svh - 102px);
+  }
+
+  .ag-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

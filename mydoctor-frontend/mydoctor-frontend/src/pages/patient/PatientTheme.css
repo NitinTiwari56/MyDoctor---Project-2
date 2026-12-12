@@ -1,0 +1,2044 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   MyDoctor — Patient Portal Dark-Ember & Frosted-Glass Theme
+   Matches Landing Page & Glass Auth Aesthetic (--stage #150a05, --ink #fbeee3,
+   --apricot #f1b98a, --cream #f6ece2, Inter & Inter Tight)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.app-layout.patient-theme {
+  --stage: #150a05;
+  --stage-elev: #1d0f08;
+  --ink: #fbeee3;
+  --apricot: #f1b98a;
+  --muted: rgba(251, 238, 227, 0.58);
+  --muted-soft: rgba(251, 238, 227, 0.38);
+  --line: rgba(251, 238, 227, 0.16);
+  --line-strong: rgba(251, 238, 227, 0.3);
+  --cream: #f6ece2;
+  --cream-ink: #1d110a;
+  --glass-fill: linear-gradient(
+    145deg,
+    rgba(251, 238, 227, 0.08) 0%,
+    rgba(32, 16, 9, 0.52) 48%,
+    rgba(18, 9, 5, 0.68) 100%
+  );
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  background: var(--stage);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* Warm ember & amber ambient light field behind frosted glass */
+.app-layout.patient-theme::before {
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(193, 79, 9, 0.18) 0%, transparent 52%),
+    radial-gradient(ellipse at 18% 88%, rgba(241, 185, 138, 0.1) 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 45%, rgba(58, 26, 12, 0.32) 0%, transparent 65%);
+  z-index: 0;
+}
+
+/* Custom warm glass scrollbar inside patient portal */
+.app-layout.patient-theme ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.app-layout.patient-theme ::-webkit-scrollbar-track {
+  background: rgba(21, 10, 5, 0.4);
+}
+
+.app-layout.patient-theme ::-webkit-scrollbar-thumb {
+  background: rgba(251, 238, 227, 0.22);
+  border-radius: 99px;
+}
+
+.app-layout.patient-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(241, 185, 138, 0.45);
+}
+
+/* ── Smoked-Glass Sidebar ── */
+.patient-theme .sidebar {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 10, 5, 0.86) 0%,
+    rgba(13, 6, 3, 0.92) 100%
+  );
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  border-right: 1px solid var(--line);
+}
+
+.patient-theme .sidebar::before {
+  background: radial-gradient(circle, rgba(193, 79, 9, 0.22) 0%, transparent 70%);
+}
+
+.patient-theme .sidebar::after {
+  background: radial-gradient(circle, rgba(241, 185, 138, 0.12) 0%, transparent 70%);
+}
+
+.patient-theme .sidebar-logo {
+  border-bottom: 1px solid var(--line);
+}
+
+.patient-theme .sidebar-logo h1 {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.patient-theme .sidebar-logo h1 span {
+  color: var(--apricot);
+  background: none;
+  -webkit-text-fill-color: var(--apricot);
+}
+
+.patient-theme .sidebar-logo p {
+  color: var(--muted);
+}
+
+.patient-theme .nav-section-label {
+  color: var(--muted-soft);
+}
+
+.patient-theme .nav-link {
+  color: rgba(251, 238, 227, 0.72);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: all 0.25s var(--ease);
+}
+
+.patient-theme .nav-link:hover {
+  color: var(--ink);
+  background: rgba(251, 238, 227, 0.06);
+  border-color: rgba(251, 238, 227, 0.1);
+}
+
+.patient-theme .nav-link::before {
+  display: none !important;
+}
+
+.patient-theme .nav-link.active {
+  color: var(--ink) !important;
+  background: linear-gradient(
+    135deg,
+    rgba(241, 185, 138, 0.2) 0%,
+    rgba(193, 79, 9, 0.16) 100%
+  ) !important;
+  border-color: rgba(241, 185, 138, 0.42);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 248, 240, 0.16);
+}
+
+.patient-theme .nav-link.active .nav-icon {
+  color: var(--apricot);
+}
+
+.patient-theme .sidebar-footer {
+  border-top: 1px solid var(--line);
+}
+
+.patient-theme .user-card {
+  background: rgba(251, 238, 227, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.patient-theme .user-avatar {
+  background: linear-gradient(135deg, #f1b98a, #c14f09);
+  color: #150a05;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(193, 79, 9, 0.35);
+}
+
+.patient-theme .user-info .name {
+  color: var(--ink);
+}
+
+.patient-theme .user-info .role {
+  color: var(--apricot);
+}
+
+.patient-theme .logout-btn {
+  color: var(--muted);
+  background: rgba(251, 238, 227, 0.05);
+  border: 1px solid transparent;
+}
+
+.patient-theme .logout-btn:hover {
+  color: #fecdd3;
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.32);
+}
+
+/* ── Main Content & Frosted Topbar ── */
+.patient-theme .main-content {
+  background: transparent;
+  z-index: 1;
+}
+
+.patient-theme .topbar {
+  background: rgba(21, 10, 5, 0.62);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border-bottom: 1px solid var(--line);
+}
+
+.patient-theme .topbar-title {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.patient-theme .topbar-subtitle {
+  color: var(--muted);
+}
+
+/* ── Signature Buttons (Cream CTA & Frosted Glass Secondary) ── */
+.patient-theme .btn-primary {
+  background: var(--cream) !important;
+  color: var(--cream-ink) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5) !important;
+  border-radius: 12px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32) !important;
+  transition: transform 0.4s var(--ease), background 0.25s ease !important;
+}
+
+.patient-theme .btn-primary:hover:not(:disabled) {
+  background: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+.patient-theme .btn-secondary,
+.patient-theme .btn-outline {
+  background: rgba(251, 238, 227, 0.07) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.patient-theme .btn-secondary:hover:not(:disabled),
+.patient-theme .btn-outline:hover:not(:disabled) {
+  background: rgba(251, 238, 227, 0.14) !important;
+  border-color: var(--line-strong) !important;
+  color: var(--ink) !important;
+}
+
+.patient-theme .btn-danger {
+  background: rgba(244, 63, 94, 0.15) !important;
+  color: #fecdd3 !important;
+  border: 1px solid rgba(251, 113, 133, 0.35) !important;
+  box-shadow: none !important;
+}
+
+.patient-theme .btn-danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.28) !important;
+}
+
+/* Signature CTA with white end arrow box (used on Dashboard Hero & Topbar) */
+.pd-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  height: 44px;
+  padding: 0 5px 0 20px;
+  border-radius: 13px;
+  border: none;
+  background: var(--cream);
+  color: var(--cream-ink);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.45s var(--ease), background 0.25s ease;
+}
+
+.pd-cta-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.pd-cta-sq {
+  width: 38px;
+  height: 34px;
+  border-radius: 9px;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.pd-cta-sq svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pd-glass-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: rgba(21, 10, 5, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.4s var(--ease);
+}
+
+.pd-glass-pill-btn:hover {
+  background: rgba(251, 238, 227, 0.12);
+  border-color: var(--apricot);
+  transform: translateY(-2px);
+}
+
+/* ── Patient Dashboard Hero Stage Card ── */
+.pd-hero {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  border: 1px solid rgba(251, 238, 227, 0.22);
+  background-color: #190c06;
+  background-size: cover;
+  background-position: right center;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 248, 240, 0.22);
+}
+
+.pd-hero-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(21, 10, 5, 0.92) 0%,
+    rgba(21, 10, 5, 0.78) 52%,
+    rgba(21, 10, 5, 0.42) 100%
+  );
+  pointer-events: none;
+}
+
+.pd-hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: 36px 38px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.pd-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--apricot);
+  margin-bottom: 12px;
+}
+
+.pd-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--apricot);
+  box-shadow: 0 0 10px var(--apricot);
+}
+
+.pd-hero-title {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+.pd-hero-title span {
+  color: var(--apricot);
+}
+
+.pd-hero-sub {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 500px;
+  margin: 0 0 24px;
+}
+
+.pd-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pd-hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(21, 10, 5, 0.55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.pd-hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+}
+
+.pd-hero-badge-num {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.pd-hero-badge-txt {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* ── Editorial Glass Stat Cards (Landing-Page Typography) ── */
+.pd-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.dd-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1180px) {
+  .dd-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .dd-stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pd-stat-card {
+  position: relative;
+  padding: 24px 26px;
+  border-radius: 20px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 248, 240, 0.16);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  transition: border-color 0.3s ease, transform 0.4s var(--ease);
+}
+
+.pd-stat-card:hover {
+  border-color: rgba(241, 185, 138, 0.38);
+  transform: translateY(-3px);
+}
+
+.pd-stat-num {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-weight: 300;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.pd-stat-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.pd-stat-desc {
+  font-size: 13px;
+  color: var(--muted-soft);
+  margin-top: 6px;
+}
+
+.pd-stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(251, 238, 227, 0.06);
+  color: var(--apricot);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* Admin 4-up Vertical Stat Cards */
+.pd-stat-card.ad-stat-card {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 22px 24px;
+  gap: 16px;
+}
+
+.ad-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ad-stat-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.ad-stat-body .pd-stat-num {
+  font-size: 38px;
+}
+
+.ad-stat-body .pd-stat-label {
+  margin-top: 8px;
+  line-height: 1.35;
+}
+
+.ad-stat-foot {
+  padding-top: 12px;
+  border-top: 1px solid rgba(251, 238, 227, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: rgba(251, 238, 227, 0.6);
+  white-space: nowrap;
+}
+
+/* ── Quick Care Pillars Strip ── */
+.pd-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.pd-pillar {
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(251, 238, 227, 0.04);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.4s var(--ease);
+}
+
+.pd-pillar:hover {
+  background: rgba(241, 185, 138, 0.09);
+  border-color: rgba(241, 185, 138, 0.34);
+  transform: translateY(-2px);
+}
+
+.pd-pillar-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(241, 185, 138, 0.14);
+  border: 1px solid rgba(241, 185, 138, 0.28);
+  color: var(--apricot);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.pd-pillar-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.pd-pillar-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── Shared Frosted Glass Cards, Tables, Forms, Modals & Badges ── */
+.patient-theme .card,
+.patient-theme .stat-card,
+.patient-theme .doctor-card {
+  background: var(--glass-fill) !important;
+  backdrop-filter: blur(24px) saturate(135%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid var(--line) !important;
+  border-radius: 20px;
+  color: var(--ink);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 248, 240, 0.15) !important;
+}
+
+.patient-theme .doctor-card:hover {
+  border-color: rgba(241, 185, 138, 0.42) !important;
+}
+
+.patient-theme .card-header {
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+
+.patient-theme .card-title {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.patient-theme table thead th {
+  background: rgba(251, 238, 227, 0.04);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+}
+
+.patient-theme table tbody td {
+  color: var(--ink);
+  border-bottom: 1px solid rgba(251, 238, 227, 0.08);
+}
+
+.patient-theme table tbody tr:hover {
+  background: rgba(251, 238, 227, 0.045);
+}
+
+/* Status Badges */
+.patient-theme .badge-pending {
+  background: rgba(241, 185, 138, 0.16);
+  color: #f1b98a;
+  border: 1px solid rgba(241, 185, 138, 0.35);
+}
+
+.patient-theme .badge-confirmed {
+  background: rgba(52, 211, 153, 0.15);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+.patient-theme .badge-completed {
+  background: rgba(251, 238, 227, 0.14);
+  color: #fbeee3;
+  border: 1px solid rgba(251, 238, 227, 0.28);
+}
+
+.patient-theme .badge-cancelled,
+.patient-theme .badge-rejected {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+/* Empty state */
+.patient-theme .empty-state {
+  color: var(--muted);
+}
+
+.patient-theme .empty-state h3 {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.patient-theme .empty-state p {
+  color: var(--muted);
+}
+
+.patient-theme .empty-state svg {
+  color: var(--apricot);
+  opacity: 0.8;
+}
+
+/* Doctor Cards in Find Doctors */
+.patient-theme .doctor-avatar {
+  background: linear-gradient(135deg, rgba(241, 185, 138, 0.26), rgba(193, 79, 9, 0.35));
+  border: 1px solid rgba(241, 185, 138, 0.4);
+  color: var(--ink);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.patient-theme .doctor-name {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.patient-theme .doctor-spec {
+  color: var(--apricot);
+}
+
+.patient-theme .doctor-exp,
+.patient-theme .doctor-meta-item {
+  color: var(--muted);
+}
+
+.patient-theme .doctor-fee {
+  border-top: 1px solid var(--line);
+}
+
+.patient-theme .fee-badge {
+  background: rgba(13, 6, 3, 0.45);
+  border: 1px solid var(--line);
+}
+
+.patient-theme .fee-label {
+  color: var(--muted);
+}
+
+.patient-theme .fee-value {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+/* Search Bar & Inputs */
+.patient-theme .search-bar {
+  background: var(--glass-fill);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.patient-theme .search-input-wrap svg {
+  color: var(--apricot);
+}
+
+.patient-theme .form-label {
+  color: rgba(251, 238, 227, 0.8);
+}
+
+.patient-theme .form-input,
+.patient-theme .form-select,
+.patient-theme .form-textarea {
+  background: rgba(13, 6, 3, 0.5) !important;
+  border: 1px solid rgba(251, 238, 227, 0.18) !important;
+  color: var(--ink) !important;
+  border-radius: 12px;
+  color-scheme: dark;
+}
+
+.patient-theme .form-input::placeholder,
+.patient-theme .form-textarea::placeholder {
+  color: rgba(251, 238, 227, 0.34) !important;
+}
+
+.patient-theme .form-input:focus,
+.patient-theme .form-select:focus,
+.patient-theme .form-textarea:focus {
+  border-color: var(--apricot) !important;
+  box-shadow: 0 0 0 3px rgba(241, 185, 138, 0.14) !important;
+}
+
+.patient-theme .form-select option {
+  background: #1a0d07;
+  color: var(--ink);
+}
+
+.patient-theme .divider {
+  background: var(--line);
+}
+
+/* Filter Tabs (My Appointments) */
+.patient-theme .tabs {
+  background: rgba(13, 6, 3, 0.45);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  padding: 5px;
+  border-radius: 14px;
+}
+
+.patient-theme .tab-btn {
+  color: var(--muted);
+  border-radius: 10px;
+}
+
+.patient-theme .tab-btn:hover {
+  color: var(--ink);
+}
+
+.patient-theme .tab-btn.active {
+  background: rgba(241, 185, 138, 0.16);
+  color: var(--ink);
+  border: 1px solid rgba(241, 185, 138, 0.35);
+  box-shadow: none;
+}
+
+/* Profile Header */
+.patient-theme .profile-header {
+  background: linear-gradient(
+    135deg,
+    rgba(241, 185, 138, 0.14) 0%,
+    rgba(193, 79, 9, 0.12) 100%
+  );
+  border-bottom: 1px solid var(--line);
+}
+
+.patient-theme .profile-avatar-lg {
+  background: linear-gradient(135deg, #f1b98a, #c14f09);
+  color: #150a05;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.patient-theme .profile-header-info h2 {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.patient-theme .profile-header-info p {
+  color: var(--apricot);
+}
+
+/* Modals (Booking Modal & Cancel Confirm Modal) */
+.patient-theme .modal-overlay {
+  background: rgba(8, 3, 1, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.patient-theme .modal {
+  background: linear-gradient(
+    145deg,
+    rgba(36, 19, 11, 0.92) 0%,
+    rgba(18, 9, 5, 0.96) 100%
+  );
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(251, 238, 227, 0.24);
+  border-radius: 24px;
+  color: var(--ink);
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 248, 240, 0.2);
+}
+
+.patient-theme .modal-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.patient-theme .modal-header h3 {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.patient-theme .modal-close {
+  background: rgba(251, 238, 227, 0.07);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.patient-theme .modal-close:hover {
+  background: rgba(251, 238, 227, 0.15);
+  color: var(--ink);
+}
+
+.patient-theme .role-toggle {
+  background: rgba(12, 5, 2, 0.5);
+  border: 1px solid var(--line);
+}
+
+.patient-theme .role-btn {
+  color: var(--muted);
+}
+
+.patient-theme .role-btn.active {
+  background: rgba(241, 185, 138, 0.18);
+  color: var(--ink);
+  border: 1px solid var(--apricot);
+  box-shadow: none;
+}
+
+.patient-theme .slot-chip {
+  background: rgba(13, 6, 3, 0.5);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.patient-theme .slot-chip:hover {
+  border-color: var(--apricot);
+}
+
+.patient-theme .slot-chip.selected {
+  background: var(--cream);
+  color: var(--cream-ink);
+  border-color: #ffffff;
+  font-weight: 600;
+}
+
+.patient-theme .spinner-dark {
+  border-color: rgba(251, 238, 227, 0.2);
+  border-top-color: var(--apricot);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Personal AI Health Assistant — 3D Interactive Robot + Clean Glass Chat
+   ═══════════════════════════════════════════════════════════════════════════ */
+.pa-workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 440px) 1fr;
+  gap: 24px;
+  padding: 24px 28px;
+  height: calc(100vh - 77px);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Left 3D Robot Stage */
+.pa-robot-stage {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #150a05;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 248, 240, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+.pa-robot-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.pa-robot-canvas:active {
+  cursor: grabbing;
+}
+
+.pa-robot-fallback {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pa-robot-hud {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.pa-robot-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: rgba(18, 9, 5, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(251, 238, 227, 0.2);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.pa-robot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.pa-robot-hint {
+  font-size: 11px;
+  color: rgba(251, 238, 227, 0.42);
+  letter-spacing: 0.02em;
+}
+
+/* Right Clean Frosted Glass Chat Panel */
+.pa-chat-panel {
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--glass-fill);
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 248, 240, 0.16);
+  min-height: 0;
+}
+
+.pa-chat-stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pa-msg-row {
+  display: flex;
+  width: 100%;
+}
+
+.pa-msg-row.user {
+  justify-content: flex-end;
+}
+
+.pa-msg-row.assistant {
+  justify-content: flex-start;
+}
+
+.pa-bubble {
+  max-width: min(76%, 640px);
+  padding: 14px 18px;
+  border-radius: 20px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.pa-bubble.assistant {
+  background: rgba(251, 238, 227, 0.06);
+  border: 1px solid rgba(251, 238, 227, 0.15);
+  color: var(--ink);
+  border-bottom-left-radius: 5px;
+}
+
+.pa-bubble.user {
+  background: var(--cream);
+  color: var(--cream-ink);
+  border-bottom-right-radius: 5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.pa-bubble-text {
+  white-space: pre-line;
+}
+
+.pa-bubble-text strong {
+  font-weight: 600;
+  color: inherit;
+}
+
+.pa-bubble.assistant .pa-bubble-text strong {
+  color: var(--apricot);
+}
+
+.pa-msg-time {
+  font-size: 10.5px;
+  margin-top: 6px;
+  text-align: right;
+  opacity: 0.52;
+}
+
+.pa-emergency-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+  border-radius: 11px;
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(251, 113, 133, 0.36);
+  color: #fecdd3;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* Compact inline doctor suggestions when requested */
+.pa-doc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pa-doc-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(13, 6, 3, 0.5);
+  border: 1px solid rgba(251, 238, 227, 0.16);
+}
+
+.pa-doc-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pa-doc-spec {
+  font-size: 12px;
+  color: var(--apricot);
+  margin-top: 2px;
+}
+
+/* Animated typing dots */
+.pa-typing-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 18px;
+}
+
+.pa-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--apricot);
+  animation: paBounce 1.3s infinite ease-in-out both;
+}
+
+.pa-dot:nth-child(1) {
+  animation-delay: -0.26s;
+}
+.pa-dot:nth-child(2) {
+  animation-delay: -0.13s;
+}
+
+@keyframes paBounce {
+  0%, 80%, 100% {
+    transform: scale(0.45);
+    opacity: 0.35;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Input Bar */
+.pa-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 20px 20px;
+  padding: 7px 8px 7px 18px;
+  border-radius: 16px;
+  background: rgba(12, 5, 2, 0.58);
+  border: 1px solid rgba(251, 238, 227, 0.2);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.pa-input-bar:focus-within {
+  border-color: var(--apricot);
+  box-shadow: 0 0 0 3px rgba(241, 185, 138, 0.14);
+}
+
+.pa-text-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--ink);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 14.5px;
+  padding: 8px 0;
+}
+
+.pa-text-input::placeholder {
+  color: rgba(251, 238, 227, 0.38);
+}
+
+.pa-send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: none;
+  background: var(--cream);
+  color: var(--cream-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.35s var(--ease), background 0.2s ease, opacity 0.2s ease;
+}
+
+.pa-send-btn:hover:not(:disabled) {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.pa-send-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 960px) {
+  .pa-workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: 280px 1fr;
+    height: calc(100vh - 70px);
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .pa-bubble {
+    max-width: 88%;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Find Doctors — 3D Doctor-Treating-Patient Stage + Crystal Frosted Glass Cards
+   ═══════════════════════════════════════════════════════════════════════════ */
+.fd-page-shell {
+  position: relative;
+  min-height: 100vh;
+}
+
+.fd-bg-stage {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 272px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #150a05;
+}
+
+.fd-bg-image {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* Light atmospheric veil: generated 3D studio scene already has dark-ember lighting */
+.fd-bg-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(21, 10, 5, 0.34) 0%,
+      rgba(21, 10, 5, 0.14) 50%,
+      rgba(21, 10, 5, 0.2) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(21, 10, 5, 0.36) 0%,
+      rgba(21, 10, 5, 0.08) 45%,
+      rgba(21, 10, 5, 0.42) 100%
+    );
+}
+
+.fd-glass-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(21, 10, 5, 0.38) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+}
+
+.fd-foreground {
+  position: relative;
+  z-index: 2;
+}
+
+/* Translucent Crystal Glass Search Bar */
+.patient-theme .fd-glass-search {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 250, 245, 0.16) 0%,
+    rgba(251, 238, 227, 0.07) 55%,
+    rgba(24, 11, 5, 0.28) 100%
+  ) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border: 1px solid rgba(255, 248, 240, 0.28) !important;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.38),
+    inset 0 1px 1px rgba(255, 255, 255, 0.3) !important;
+}
+
+.patient-theme .fd-glass-search .search-input {
+  background: rgba(13, 6, 3, 0.32) !important;
+  border-color: rgba(255, 248, 240, 0.2) !important;
+}
+
+/* True Optical Frosted-Glass Doctor Cards floating over the 3D scene */
+.patient-theme .doctor-card.fd-glass-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 250, 245, 0.19) 0%,
+    rgba(251, 238, 227, 0.08) 48%,
+    rgba(28, 13, 6, 0.26) 100%
+  ) !important;
+  backdrop-filter: blur(20px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(155%) !important;
+  border: 1px solid rgba(255, 248, 240, 0.32) !important;
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.48),
+    0 6px 18px rgba(0, 0, 0, 0.26),
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    inset 1px 0 1px rgba(255, 248, 240, 0.18) !important;
+  transition: border-color 0.3s ease, box-shadow 0.35s ease !important;
+}
+
+/* Diagonal specular glass sheen reflection across card face */
+.patient-theme .doctor-card.fd-glass-card::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -30%;
+  width: 85%;
+  height: 95%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 252, 248, 0.14) 0%,
+    rgba(255, 252, 248, 0) 70%
+  );
+  transform: rotate(-18deg);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.patient-theme .doctor-card.fd-glass-card:hover {
+  border-color: rgba(255, 245, 235, 0.52) !important;
+  box-shadow:
+    0 32px 68px rgba(0, 0, 0, 0.58),
+    0 0 28px rgba(241, 185, 138, 0.14),
+    inset 0 1px 2px rgba(255, 255, 255, 0.48) !important;
+}
+
+.patient-theme .doctor-card.fd-glass-card .fee-badge {
+  background: rgba(255, 248, 240, 0.08);
+  border: 1px solid rgba(255, 248, 240, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+.patient-theme .doctor-card.fd-glass-card .btn-outline {
+  background: rgba(255, 248, 240, 0.12) !important;
+  border: 1px solid rgba(255, 248, 240, 0.28) !important;
+}
+
+.patient-theme .doctor-card.fd-glass-card .btn-outline:hover {
+  background: var(--cream) !important;
+  color: var(--cream-ink) !important;
+  border-color: #ffffff !important;
+}
+
+.fd-glass-empty {
+  border-radius: 22px;
+  padding: 56px 24px;
+  background: linear-gradient(
+    140deg,
+    rgba(255, 250, 245, 0.15) 0%,
+    rgba(28, 13, 6, 0.32) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 248, 240, 0.26);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   My Profile & Health Record — 3D Vitality Backdrop, Clinical Dossier,
+   Consulted Doctors Ledger & Open Frameless Daily Habits Stream (NO CARDS)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.pp-shell {
+  position: relative;
+  min-height: 100vh;
+}
+
+.pp-bg-stage {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 272px;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #150a05;
+}
+
+.pp-bg-image {
+  position: absolute;
+  inset: -20px;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.pp-bg-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(21, 10, 5, 0.52) 0%,
+      rgba(21, 10, 5, 0.28) 55%,
+      rgba(21, 10, 5, 0.18) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(21, 10, 5, 0.38) 0%,
+      rgba(21, 10, 5, 0.12) 45%,
+      rgba(21, 10, 5, 0.55) 100%
+    );
+}
+
+.pp-foreground {
+  position: relative;
+  z-index: 2;
+  max-width: 1380px;
+}
+
+/* Top Identity & Live Vitals Strip */
+.pp-identity-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 24px 28px;
+  margin-bottom: 26px;
+  border-radius: 22px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 250, 245, 0.14) 0%,
+    rgba(251, 238, 227, 0.05) 50%,
+    rgba(24, 11, 5, 0.36) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 248, 240, 0.24);
+  box-shadow:
+    0 22px 50px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28);
+}
+
+.pp-identity-main {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.pp-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f1b98a, #c14f09);
+  color: #150a05;
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+}
+
+.pp-name {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.pp-contact-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--apricot);
+}
+
+.pp-vitals-bar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+.pp-vital-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pp-vital-val {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.pp-vital-lbl {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pp-vital-sep {
+  width: 1px;
+  height: 36px;
+  background: rgba(251, 238, 227, 0.18);
+}
+
+/* Main Two-Column Grid */
+.pp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 36px;
+  align-items: start;
+}
+
+/* Left Frosted Glass Form Panel */
+.pp-glass-panel {
+  padding: 28px 30px;
+  border-radius: 24px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 250, 245, 0.13) 0%,
+    rgba(30, 15, 8, 0.46) 52%,
+    rgba(18, 9, 5, 0.62) 100%
+  );
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid rgba(255, 248, 240, 0.24);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.48),
+    inset 0 1px 1px rgba(255, 255, 255, 0.26);
+}
+
+.pp-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--apricot);
+  margin-bottom: 12px;
+}
+
+.pp-sec-bar {
+  width: 4px;
+  height: 15px;
+  border-radius: 2px;
+  background: var(--apricot);
+  display: inline-block;
+}
+
+.pp-helper-text {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+/* Past Disease Tags & Quick Presets */
+.pp-tag-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  min-height: 30px;
+  align-items: center;
+}
+
+.pp-no-tags {
+  font-size: 13px;
+  color: rgba(251, 238, 227, 0.42);
+  font-style: italic;
+}
+
+.pp-disease-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(241, 185, 138, 0.16);
+  border: 1px solid rgba(241, 185, 138, 0.42);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.pp-disease-tag button {
+  background: none;
+  border: none;
+  color: var(--apricot);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.8;
+}
+
+.pp-disease-tag button:hover {
+  opacity: 1;
+}
+
+.pp-add-condition-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pp-preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.pp-preset-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px dashed rgba(251, 238, 227, 0.24);
+  background: transparent;
+  color: rgba(251, 238, 227, 0.68);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.pp-preset-chip:hover {
+  border-color: var(--apricot);
+  color: var(--ink);
+  background: rgba(241, 185, 138, 0.1);
+}
+
+.pp-visit-symptoms-line {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: rgba(251, 238, 227, 0.72);
+  line-height: 1.5;
+}
+
+.pp-visit-sym-label {
+  color: var(--apricot);
+  font-weight: 500;
+}
+
+/* ── Right Column: Editorial Sections (Open Stream, NOT Boxy Cards!) ── */
+.pp-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  padding-top: 6px;
+}
+
+.pp-editorial-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pp-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--apricot);
+  margin-bottom: 4px;
+}
+
+.pp-editorial-title {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.pp-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: var(--apricot);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pp-inline-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+/* Consulted Doctors Ledger (open hairline stream) */
+.pp-empty-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(251, 238, 227, 0.18);
+  border-bottom: 1px solid rgba(251, 238, 227, 0.18);
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.pp-doctor-ledger {
+  border-top: 1px solid rgba(251, 238, 227, 0.2);
+}
+
+.pp-doctor-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 4px;
+  border-bottom: 1px solid rgba(251, 238, 227, 0.16);
+}
+
+.pp-doc-monogram {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(241, 185, 138, 0.18);
+  border: 1px solid rgba(241, 185, 138, 0.38);
+  color: var(--ink);
+  font-family: "Inter Tight", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.pp-doc-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-doc-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pp-doc-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.pp-doc-visits {
+  font-size: 11.5px;
+  color: rgba(251, 238, 227, 0.62);
+}
+
+.pp-doc-spec {
+  font-size: 12.5px;
+  color: var(--apricot);
+  margin-top: 2px;
+}
+
+.pp-doc-note {
+  font-size: 12.5px;
+  color: rgba(251, 238, 227, 0.72);
+  margin-top: 5px;
+}
+
+.pp-doc-rx {
+  font-size: 12.5px;
+  color: #6ee7b7;
+  margin-top: 3px;
+}
+
+.pp-followup-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: rgba(251, 238, 227, 0.72);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 0;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.pp-followup-btn:hover {
+  color: var(--apricot);
+}
+
+/* ── System Daily Health Habits — Open Frameless Editorial List (NO CARDS!) ── */
+.pp-habit-counter {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--apricot);
+}
+
+.pp-habit-progress-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(251, 238, 227, 0.16);
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+
+.pp-habit-progress-fill {
+  height: 100%;
+  background: var(--apricot);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-habit-stream {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pp-habit-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 15px 2px;
+  border-bottom: 1px solid rgba(251, 238, 227, 0.15);
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.pp-habit-line:hover .pp-habit-title {
+  color: #ffffff;
+}
+
+.pp-habit-num {
+  font-family: "Inter Tight", "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--apricot);
+  padding-top: 2px;
+  min-width: 22px;
+}
+
+.pp-habit-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.pp-habit-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.35;
+  transition: color 0.2s ease;
+}
+
+.pp-habit-detail {
+  font-size: 12.5px;
+  color: rgba(251, 238, 227, 0.62);
+  line-height: 1.48;
+  margin-top: 3px;
+}
+
+.pp-habit-line.done .pp-habit-title {
+  text-decoration: line-through;
+  text-decoration-color: rgba(241, 185, 138, 0.6);
+  color: rgba(251, 238, 227, 0.52);
+}
+
+.pp-habit-line.done .pp-habit-detail {
+  color: rgba(251, 238, 227, 0.38);
+}
+
+.pp-habit-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(251, 238, 227, 0.38);
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: #150a05;
+  transition: background 0.22s ease, border-color 0.22s ease;
+}
+
+.pp-habit-check.done {
+  background: var(--apricot);
+  border-color: var(--apricot);
+}
+
+/* ── Responsive Adjustments ── */
+@media (max-width: 1080px) {
+  .pp-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .fd-bg-stage,
+  .pp-bg-stage {
+    left: 0;
+  }
+
+  .pd-stats-row,
+  .pd-pillars {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-hero-inner {
+    padding: 26px 24px;
+  }
+
+  .pp-vital-sep {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Doctor Practice Profile — Seamless Full-Bleed Edge-to-Edge Canvas (No Card)
+   Touches all corners flush against sidebar, topbar, right & bottom edges
+   ═══════════════════════════════════════════════════════════════════════════ */
+.dp-fullbleed-shell {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.dp-fullbleed-surface {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    135deg,
+    rgba(28, 14, 7, 0.62) 0%,
+    rgba(21, 10, 5, 0.44) 55%,
+    rgba(16, 8, 4, 0.56) 100%
+  );
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+.dp-fullbleed-header {
+  width: 100%;
+  margin: 0;
+  border-radius: 0 !important;
+  padding: 28px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(241, 185, 138, 0.14) 0%,
+    rgba(193, 79, 9, 0.08) 55%,
+    rgba(21, 10, 5, 0.18) 100%
+  );
+  border-bottom: 1px solid rgba(251, 238, 227, 0.16);
+}
+
+.dp-fullbleed-body {
+  flex: 1;
+  width: 100%;
+  padding: 32px 36px 44px;
+}
+
+@media (max-width: 768px) {
+  .dp-fullbleed-header {
+    padding: 22px 20px;
+  }
+
+  .dp-fullbleed-body {
+    padding: 24px 20px 36px;
+  }
+}

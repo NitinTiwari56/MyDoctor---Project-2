@@ -25,4 +25,7 @@ public interface DoctorProfileRepository extends JpaRepository<DoctorProfile, Lo
            "LOWER(d.specialization) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(d.user.fullName) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<DoctorProfile> searchDoctors(@Param("keyword") String keyword);
+
+    @Query("SELECT d FROM DoctorProfile d JOIN FETCH d.user u WHERE u.active = true AND d.verified = true")
+    List<DoctorProfile> findAllActiveVerifiedWithUser();
 }

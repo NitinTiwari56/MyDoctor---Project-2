@@ -37,6 +37,10 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        if (request.getRole() == Role.ADMIN) {
+            throw new BadRequestException("Admin accounts cannot be self-registered publicly. An authenticated administrator must register new admins.");
+        }
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BadRequestException("Email is already registered: " + request.getEmail());
         }
@@ -65,7 +69,7 @@ public class AuthServiceImpl implements AuthService {
                     .acceptsHomeVisits(request.getAcceptsHomeVisits() != null && request.getAcceptsHomeVisits())
                     .build();
             doctorProfileRepository.save(doctorProfile);
-        } else {
+        } else if (request.getRole() == Role.PATIENT) {
             PatientProfile patientProfile = PatientProfile.builder()
                     .user(user)
                     .build();
@@ -84,7 +88,7 @@ public class AuthServiceImpl implements AuthService {
                 .userId(userDetails.getId())
                 .fullName(userDetails.getFullName())
                 .email(userDetails.getUsername())
-                .role(user.getRole())
+                .role(userDetails.getRole())
                 .build();
     }
 
@@ -96,16 +100,13 @@ public class AuthServiceImpl implements AuthService {
         String jwt = jwtUtils.generateJwtToken(authentication);
         UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
 
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new BadRequestException("User not found"));
-
         return AuthResponse.builder()
                 .token(jwt)
                 .tokenType("Bearer")
                 .userId(userDetails.getId())
                 .fullName(userDetails.getFullName())
                 .email(userDetails.getUsername())
-                .role(user.getRole())
+                .role(userDetails.getRole())
                 .build();
     }
 }

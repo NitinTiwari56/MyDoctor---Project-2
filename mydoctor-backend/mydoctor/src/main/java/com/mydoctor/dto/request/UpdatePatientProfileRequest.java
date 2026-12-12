@@ -16,4 +16,8 @@ public class UpdatePatientProfileRequest {
     private String emergencyContactPhone;
     private String medicalHistory;
     private String allergies;
+    private String pastDiseases;
+    private String currentMedications;
+    private Double heightCm;
+    private Double weightKg;
 }

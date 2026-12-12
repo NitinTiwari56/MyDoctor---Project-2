@@ -47,6 +47,7 @@ export const blockSlot          = (id)     => api.patch(`/api/slots/${id}/block`
 // Appointments - Patient
 export const bookAppointment    = (data)   => api.post('/api/appointments/book', data);
 export const cancelAppointment  = (id)     => api.patch(`/api/appointments/${id}/cancel`);
+export const rateAppointment    = (id, data) => api.patch(`/api/appointments/${id}/rate`, data);
 export const getPatientAppts    = ()       => api.get('/api/appointments/my/patient');
 
 // Appointments - Doctor
@@ -73,12 +74,11 @@ export const verifyPayment      = (data)   => api.post('/api/payments/verify', d
 export const getAdminStats          = () => api.get('/api/admin/stats');
 export const getAdminUsers          = (params = {}) => api.get('/api/admin/users', { params });
 export const createAdminUser        = (data) => api.post('/api/admin/users', data);
-export const updateAdminUser        = (id, data) => api.put(`/api/admin/users/${id}`, data);
+export const registerAdminAccount   = (data) => api.post('/api/admin/register-admin', data);
 export const toggleAdminUserStatus  = (id) => api.patch(`/api/admin/users/${id}/toggle-status`);
 export const deleteAdminUser        = (id) => api.delete(`/api/admin/users/${id}`);
 
 export const getAdminDoctors        = (params = {}) => api.get('/api/admin/doctors', { params });
-export const updateAdminDoctor      = (id, data) => api.put(`/api/admin/doctors/${id}`, data);
 export const toggleAdminDoctorStatus = (id) => api.patch(`/api/admin/doctors/${id}/toggle-status`);
 export const verifyAdminDoctor      = (id, data) => api.patch(`/api/admin/doctors/${id}/verification`, data);
 

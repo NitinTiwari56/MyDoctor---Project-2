@@ -20,6 +20,7 @@ public class ChatbotResponse {
     private List<AppointmentResponse> pendingAppointments;
     private List<String> quickSuggestions;
     private List<String> suggestionChips;
+    private List<String> predictedConditions;
     private boolean isEmergency;
     private boolean emergencyAlert;
 }

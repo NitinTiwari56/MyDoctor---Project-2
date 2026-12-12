@@ -10,6 +10,7 @@ import com.mydoctor.exception.ResourceNotFoundException;
 import com.mydoctor.repository.AppointmentRepository;
 import com.mydoctor.repository.DoctorProfileRepository;
 import com.mydoctor.repository.UserRepository;
+import com.mydoctor.service.ChatbotContextCacheService;
 import com.mydoctor.service.DoctorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class DoctorServiceImpl implements DoctorService {
     private final DoctorProfileRepository doctorProfileRepository;
     private final UserRepository userRepository;
     private final AppointmentRepository appointmentRepository;
+    private final ChatbotContextCacheService chatbotContextCacheService;
 
     @Override
     @Transactional(readOnly = true)
@@ -53,7 +55,9 @@ public class DoctorServiceImpl implements DoctorService {
         if (request.getAcceptsHomeVisits() != null) profile.setAcceptsHomeVisits(request.getAcceptsHomeVisits());
         if (request.getProfilePictureUrl() != null) profile.setProfilePictureUrl(request.getProfilePictureUrl());
 
-        return mapToResponse(doctorProfileRepository.save(profile));
+        DoctorProfile savedProfile = doctorProfileRepository.save(profile);
+        chatbotContextCacheService.evictDoctorsCatalog();
+        return mapToResponse(savedProfile);
     }
 
     @Override
@@ -119,6 +123,10 @@ public class DoctorServiceImpl implements DoctorService {
     }
 
     public DoctorProfileResponse mapToResponse(DoctorProfile p) {
+        long totalRatings = appointmentRepository.countRatingsByDoctor(p);
+        Double rawAvg = totalRatings > 0 ? appointmentRepository.getAverageRatingByDoctor(p) : null;
+        Double roundedAvg = rawAvg != null ? Math.round(rawAvg * 10.0) / 10.0 : null;
+
         return DoctorProfileResponse.builder()
                 .userId(p.getUser().getId())
                 .doctorProfileId(p.getId())
@@ -137,6 +145,8 @@ public class DoctorServiceImpl implements DoctorService {
                 .medicalLicenseNumber(p.getMedicalLicenseNumber())
                 .verified(p.isVerified())
                 .verificationStatus(p.getVerificationStatus() != null ? p.getVerificationStatus() : (p.isVerified() ? "APPROVED" : "PENDING"))
+                .averageRating(roundedAvg)
+                .totalRatings(totalRatings)
                 .build();
     }
 }

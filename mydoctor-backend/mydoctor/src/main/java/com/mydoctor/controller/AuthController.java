@@ -4,7 +4,9 @@ import com.mydoctor.dto.request.LoginRequest;
 import com.mydoctor.dto.request.RegisterRequest;
 import com.mydoctor.dto.response.ApiResponse;
 import com.mydoctor.dto.response.AuthResponse;
+import com.mydoctor.security.LoginRateLimiterService;
 import com.mydoctor.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,10 +19,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginRateLimiterService loginRateLimiterService;
 
     /**
      * POST /api/auth/register
-     * Register a new user (PATIENT or DOCTOR)
+     * Register a new user (PATIENT or DOCTOR) — not rate-limited by login bucket
      */
     @PostMapping("/register")
     public ResponseEntity<ApiResponse<AuthResponse>> register(
@@ -32,12 +35,17 @@ public class AuthController {
 
     /**
      * POST /api/auth/login
-     * Authenticate and receive JWT token
+     * Authenticate and receive JWT token.
+     * Rate-limited via Bucket4j to 5 requests per 10 minutes per client IP.
      */
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(
-            @Valid @RequestBody LoginRequest request) {
+            @Valid @RequestBody LoginRequest request,
+            HttpServletRequest httpRequest) {
+        long remaining = loginRateLimiterService.consumeOrThrow(httpRequest);
         AuthResponse response = authService.login(request);
-        return ResponseEntity.ok(ApiResponse.success("Login successful", response));
+        return ResponseEntity.ok()
+                .header("X-Rate-Limit-Remaining", String.valueOf(remaining))
+                .body(ApiResponse.success("Login successful", response));
     }
 }

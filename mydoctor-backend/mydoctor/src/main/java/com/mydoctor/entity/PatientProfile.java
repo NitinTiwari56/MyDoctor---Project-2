@@ -44,6 +44,16 @@ public class PatientProfile {
 
     private String allergies;
 
+    @Column(length = 1000)
+    private String pastDiseases;
+
+    @Column(length = 1000)
+    private String currentMedications;
+
+    private Double heightCm;
+
+    private Double weightKg;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

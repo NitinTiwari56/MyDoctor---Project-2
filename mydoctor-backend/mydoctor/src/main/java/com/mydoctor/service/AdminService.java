@@ -1,9 +1,8 @@
 package com.mydoctor.service;
 
 import com.mydoctor.dto.request.CreateUserAdminRequest;
+import com.mydoctor.dto.request.RegisterAdminRequest;
 import com.mydoctor.dto.request.UpdateAppointmentStatusAdminRequest;
-import com.mydoctor.dto.request.UpdateDoctorAdminRequest;
-import com.mydoctor.dto.request.UpdateUserAdminRequest;
 import com.mydoctor.dto.response.AdminStatsResponse;
 import com.mydoctor.dto.response.AdminUserResponse;
 import com.mydoctor.dto.response.AppointmentResponse;
@@ -23,15 +22,13 @@ public interface AdminService {
 
     AdminUserResponse toggleUserStatus(Long userId);
 
-    AdminUserResponse updateUser(Long userId, UpdateUserAdminRequest request);
-
     AdminUserResponse createUser(CreateUserAdminRequest request);
+
+    AdminUserResponse registerAdmin(RegisterAdminRequest request);
 
     void deleteUser(Long userId);
 
     List<DoctorProfileResponse> getAllDoctors(String search, String specialization);
-
-    DoctorProfileResponse updateDoctorProfile(Long doctorId, UpdateDoctorAdminRequest request);
 
     DoctorProfileResponse toggleDoctorStatus(Long doctorId);
 

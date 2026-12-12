@@ -1,12 +1,27 @@
 import React, { useEffect, useState } from 'react';
-import { getDoctorAppts, confirmAppt, rejectAppt, completeAppt } from '../../services/api';
-import { CalendarClock, Clock, Home, MapPin, CheckCircle, XCircle, Award, X, AlertTriangle } from 'lucide-react';
+import {
+  getDoctorAppts,
+  confirmAppt,
+  rejectAppt,
+  completeAppt,
+} from '../../services/api';
+import {
+  CalendarClock,
+  Clock,
+  Home,
+  MapPin,
+  CheckCircle,
+  XCircle,
+  Award,
+  X,
+  Star,
+} from 'lucide-react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 
 function StatusBadge({ status }) {
-  const s = status.toLowerCase();
+  const s = (status || '').toLowerCase();
   return (
     <span
       className={`badge badge-${s}`}
@@ -14,16 +29,24 @@ function StatusBadge({ status }) {
         animation: s === 'pending' ? 'pulse 2s ease-in-out infinite' : undefined,
       }}
     >
-      {s === 'pending' && <span style={{
-        width: 5, height: 5, borderRadius: '50%',
-        background: 'currentColor', display: 'inline-block',
-      }} />}
+      {s === 'pending' && (
+        <span
+          style={{
+            width: 5,
+            height: 5,
+            borderRadius: '50%',
+            background: 'currentColor',
+            display: 'inline-block',
+            marginRight: 5,
+          }}
+        />
+      )}
       {status}
     </span>
   );
 }
 
-function NotesModal({ title, placeholder, icon, iconColor, iconBg, onConfirm, onClose }) {
+function NotesModal({ title, placeholder, icon, iconBg, onConfirm, onClose }) {
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -47,7 +70,7 @@ function NotesModal({ title, placeholder, icon, iconColor, iconBg, onConfirm, on
       <motion.div
         className="modal"
         style={{ maxWidth: 440 }}
-        onClick={e => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 15, scale: 0.97 }}
@@ -55,11 +78,18 @@ function NotesModal({ title, placeholder, icon, iconColor, iconBg, onConfirm, on
       >
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{
-              width: 40, height: 40, borderRadius: 10,
-              background: iconBg, display: 'flex',
-              alignItems: 'center', justifyContent: 'center',
-            }}>
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 11,
+                background: iconBg,
+                border: '1px solid rgba(251,238,227,0.18)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               {icon}
             </div>
             <h3>{title}</h3>
@@ -67,8 +97,8 @@ function NotesModal({ title, placeholder, icon, iconColor, iconBg, onConfirm, on
           <motion.button
             className="modal-close"
             onClick={onClose}
-            whileHover={{ rotate: 90, scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+            whileHover={{ rotate: 90, scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
           >
             <X size={18} />
           </motion.button>
@@ -78,7 +108,7 @@ function NotesModal({ title, placeholder, icon, iconColor, iconBg, onConfirm, on
             className="form-textarea"
             placeholder={placeholder}
             value={text}
-            onChange={e => setText(e.target.value)}
+            onChange={(e) => setText(e.target.value)}
             style={{ minHeight: 110 }}
           />
           <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
@@ -107,23 +137,26 @@ function NotesModal({ title, placeholder, icon, iconColor, iconBg, onConfirm, on
 }
 
 const statusColors = {
-  PENDING: '#f59e0b',
-  CONFIRMED: '#10b981',
-  COMPLETED: '#6366f1',
-  CANCELLED: '#94a3b8',
-  REJECTED: '#f43f5e',
+  PENDING: '#f1b98a',
+  CONFIRMED: '#34d399',
+  COMPLETED: '#fbeee3',
+  CANCELLED: 'rgba(251,238,227,0.35)',
+  REJECTED: '#fb7185',
 };
 
 export default function DoctorAppointments() {
-  const [appts, setAppts]     = useState([]);
+  const [appts, setAppts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter]   = useState('ALL');
-  const [modal, setModal]     = useState(null);
-  const [busy, setBusy]       = useState(null);
+  const [filter, setFilter] = useState('ALL');
+  const [modal, setModal] = useState(null);
+  const [busy, setBusy] = useState(null);
 
   const load = () => {
     setLoading(true);
-    getDoctorAppts().then(r => setAppts(r.data.data || [])).catch(() => setAppts([])).finally(() => setLoading(false));
+    getDoctorAppts()
+      .then((r) => setAppts(r.data.data || []))
+      .catch(() => setAppts([]))
+      .finally(() => setLoading(false));
   };
   useEffect(load, []);
 
@@ -131,11 +164,13 @@ export default function DoctorAppointments() {
     setBusy(id);
     try {
       await confirmAppt(id);
-      toast.success('Appointment confirmed ✓');
+      toast.success('Appointment confirmed');
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
-    } finally { setBusy(null); }
+    } finally {
+      setBusy(null);
+    }
   };
 
   const handleReject = async (reason) => {
@@ -147,37 +182,63 @@ export default function DoctorAppointments() {
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
-    } finally { setBusy(null); }
+    } finally {
+      setBusy(null);
+    }
   };
 
   const handleComplete = async (notes) => {
     setBusy(modal.apptId);
     try {
       await completeAppt(modal.apptId, { doctorNotes: notes });
-      toast.success('Marked as completed! 🎉');
+      toast.success('Marked as completed!');
       setModal(null);
       load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed');
-    } finally { setBusy(null); }
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const tabs = ['ALL', 'PENDING', 'CONFIRMED', 'COMPLETED', 'REJECTED', 'CANCELLED'];
-  const filtered = filter === 'ALL' ? appts : appts.filter(a => a.status === filter);
+  const tabs = [
+    'ALL',
+    'PENDING',
+    'CONFIRMED',
+    'COMPLETED',
+    'REJECTED',
+    'CANCELLED',
+  ];
+  const filtered =
+    filter === 'ALL' ? appts : appts.filter((a) => a.status === filter);
 
   return (
-    <>
-      <div className="topbar">
+    <div className="fd-page-shell">
+      <div className="fd-bg-stage" aria-hidden="true">
+        <div
+          className="fd-bg-image"
+          style={{
+            backgroundImage: `url("${
+              process.env.PUBLIC_URL || ''
+            }/doctor-treating-3d.jpg")`,
+            opacity: 0.55,
+          }}
+        />
+        <div className="fd-bg-veil" />
+      </div>
+
+      <div className="topbar fd-glass-topbar">
         <div>
-          <div className="topbar-title">Appointments</div>
-          <div className="topbar-subtitle">{appts.length} total</div>
+          <div className="topbar-title">Patient Appointments</div>
+          <div className="topbar-subtitle">
+            {appts.length} total appointment{appts.length === 1 ? '' : 's'}
+          </div>
         </div>
       </div>
 
-      <div className="page">
-        {/* Tabs with count badges */}
+      <div className="page fd-foreground">
         <div className="tabs">
-          {tabs.map(t => (
+          {tabs.map((t) => (
             <button
               key={t}
               className={`tab-btn ${filter === t ? 'active' : ''}`}
@@ -185,14 +246,23 @@ export default function DoctorAppointments() {
             >
               {t}
               {t !== 'ALL' && (
-                <span style={{
-                  fontSize: '.68rem', fontWeight: 650,
-                  background: filter === t ? 'rgba(99,102,241,.1)' : 'var(--gray-100)',
-                  color: filter === t ? 'var(--indigo)' : 'var(--gray-400)',
-                  padding: '1px 6px', borderRadius: 99, marginLeft: 5,
-                  transition: 'all .2s',
-                }}>
-                  {appts.filter(a => a.status === t).length}
+                <span
+                  style={{
+                    fontSize: '.68rem',
+                    fontWeight: 650,
+                    background:
+                      filter === t
+                        ? 'rgba(241,185,138,.22)'
+                        : 'rgba(251,238,227,.08)',
+                    color:
+                      filter === t ? '#f1b98a' : 'rgba(251,238,227,.55)',
+                    padding: '1px 6px',
+                    borderRadius: 99,
+                    marginLeft: 5,
+                    transition: 'all .2s',
+                  }}
+                >
+                  {appts.filter((a) => a.status === t).length}
                 </span>
               )}
             </button>
@@ -201,11 +271,14 @@ export default function DoctorAppointments() {
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: 70 }}>
-            <div className="spinner spinner-dark" style={{ width: 28, height: 28 }} />
+            <div
+              className="spinner spinner-dark"
+              style={{ width: 28, height: 28 }}
+            />
           </div>
         ) : filtered.length === 0 ? (
           <motion.div
-            className="empty-state"
+            className="empty-state fd-glass-empty"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
           >
@@ -226,68 +299,154 @@ export default function DoctorAppointments() {
                   transition={{ delay: i * 0.04, duration: 0.3 }}
                   layout
                   style={{
-                    borderLeft: `3px solid ${statusColors[a.status] || '#94a3b8'}`,
+                    borderLeft: `3px solid ${
+                      statusColors[a.status] || 'rgba(251,238,227,0.35)'
+                    }`,
                   }}
                 >
                   <div className="card-body" style={{ padding: '20px 24px' }}>
-                    <div style={{
-                      display: 'flex', justifyContent: 'space-between',
-                      alignItems: 'flex-start', flexWrap: 'wrap', gap: 14,
-                    }}>
-                      <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                        {/* Patient Avatar */}
-                        <div style={{
-                          width: 46, height: 46, borderRadius: 10,
-                          background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          color: 'white', fontFamily: 'var(--font-display)',
-                          fontSize: '.95rem', flexShrink: 0,
-                          boxShadow: '0 3px 12px rgba(99,102,241,.25)',
-                        }}>
-                          {a.patientName?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        flexWrap: 'wrap',
+                        gap: 14,
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'flex',
+                          gap: 14,
+                          alignItems: 'flex-start',
+                        }}
+                      >
+                        {/* Patient Monogram Avatar */}
+                        <div
+                          style={{
+                            width: 46,
+                            height: 46,
+                            borderRadius: 11,
+                            background:
+                              'linear-gradient(135deg, rgba(241,185,138,.25), rgba(193,79,9,.35))',
+                            border: '1px solid rgba(241,185,138,.4)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: '#fbeee3',
+                            fontFamily: '"Inter Tight", sans-serif',
+                            fontWeight: 600,
+                            fontSize: '.92rem',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {a.patientName
+                            ?.split(' ')
+                            .map((n) => n[0])
+                            .join('')
+                            .slice(0, 2)
+                            .toUpperCase()}
                         </div>
 
                         <div>
-                          <div style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: '1.02rem', color: 'var(--navy)',
-                          }}>
+                          <div
+                            style={{
+                              fontFamily: '"Inter Tight", "Inter", sans-serif',
+                              fontWeight: 500,
+                              fontSize: '1.05rem',
+                              color: '#fbeee3',
+                            }}
+                          >
                             {a.patientName}
                           </div>
-                          <div style={{ fontSize: '.76rem', color: 'var(--gray-400)', marginTop: 2 }}>
+                          <div
+                            style={{
+                              fontSize: '.76rem',
+                              color: '#f1b98a',
+                              marginTop: 2,
+                            }}
+                          >
                             {a.patientPhone}
                           </div>
 
-                          <div style={{
-                            display: 'flex', gap: 14, marginTop: 10,
-                            fontSize: '.8rem', color: 'var(--gray-500)', flexWrap: 'wrap',
-                          }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              gap: 14,
+                              marginTop: 10,
+                              fontSize: '.8rem',
+                              color: 'rgba(251,238,227,0.68)',
+                              flexWrap: 'wrap',
+                            }}
+                          >
                             {a.appointmentDate && (
-                              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                              <span
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                }}
+                              >
                                 <CalendarClock size={13} />
-                                {format(new Date(a.appointmentDate), 'dd MMM yyyy')}
+                                {format(
+                                  new Date(a.appointmentDate),
+                                  'dd MMM yyyy'
+                                )}
                               </span>
                             )}
                             {a.startTime && (
-                              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                <Clock size={13} />{a.startTime.slice(0, 5)}
+                              <span
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 4,
+                                }}
+                              >
+                                <Clock size={13} />
+                                {a.startTime.slice(0, 5)}
                               </span>
                             )}
-                            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                              {a.appointmentType === 'HOME_VISIT'
-                                ? <><Home size={13} />Home — {a.patientAddress}</>
-                                : <><MapPin size={13} />Clinic Visit</>}
+                            <span
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 4,
+                              }}
+                            >
+                              {a.appointmentType === 'HOME_VISIT' ? (
+                                <>
+                                  <Home size={13} />
+                                  Home — {a.patientAddress}
+                                </>
+                              ) : (
+                                <>
+                                  <MapPin size={13} />
+                                  Clinic Visit
+                                </>
+                              )}
                             </span>
                           </div>
 
                           {a.reasonForVisit && (
-                            <div style={{ marginTop: 10, fontSize: '.8rem', color: 'var(--gray-400)' }}>
-                              📋 Reason: {a.reasonForVisit}
+                            <div
+                              style={{
+                                marginTop: 10,
+                                fontSize: '.8rem',
+                                color: 'rgba(251,238,227,0.72)',
+                              }}
+                            >
+                              Reason: {a.reasonForVisit}
                             </div>
                           )}
                           {a.symptoms && (
-                            <div style={{ fontSize: '.8rem', color: 'var(--gray-400)', marginTop: 3 }}>
-                              🩺 Symptoms: {a.symptoms}
+                            <div
+                              style={{
+                                fontSize: '.8rem',
+                                color: 'rgba(251,238,227,0.72)',
+                                marginTop: 3,
+                              }}
+                            >
+                              Symptoms: {a.symptoms}
                             </div>
                           )}
 
@@ -296,68 +455,128 @@ export default function DoctorAppointments() {
                               initial={{ opacity: 0, y: 5 }}
                               animate={{ opacity: 1, y: 0 }}
                               style={{
-                                marginTop: 8, fontSize: '.8rem',
-                                background: 'linear-gradient(135deg, rgba(244,63,94,.06), rgba(251,113,133,.03))',
-                                color: 'var(--red)', padding: '8px 12px',
-                                borderRadius: 8, border: '1px solid rgba(244,63,94,.1)',
+                                marginTop: 8,
+                                fontSize: '.8rem',
+                                background: 'rgba(244,63,94,.12)',
+                                color: '#fda4af',
+                                padding: '8px 12px',
+                                borderRadius: 8,
+                                border: '1px solid rgba(244,63,94,.25)',
                               }}
                             >
-                              ❌ Rejected: {a.rejectionReason}
+                              Rejected: {a.rejectionReason}
                             </motion.div>
                           )}
+
                           {a.doctorNotes && (
                             <motion.div
                               initial={{ opacity: 0, y: 5 }}
                               animate={{ opacity: 1, y: 0 }}
                               style={{
-                                marginTop: 8, fontSize: '.8rem',
-                                background: 'linear-gradient(135deg, rgba(99,102,241,.06), rgba(139,92,246,.04))',
-                                color: 'var(--indigo)', padding: '8px 12px',
-                                borderRadius: 8, border: '1px solid rgba(99,102,241,.1)',
+                                marginTop: 8,
+                                fontSize: '.8rem',
+                                background: 'rgba(241,185,138,.1)',
+                                color: '#f1b98a',
+                                padding: '8px 12px',
+                                borderRadius: 8,
+                                border: '1px solid rgba(241,185,138,.25)',
                               }}
                             >
-                              💊 Notes: {a.doctorNotes}
+                              Notes: {a.doctorNotes}
                             </motion.div>
+                          )}
+
+                          {a.patientRating && (
+                            <div
+                              style={{
+                                marginTop: 8,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                fontSize: '.78rem',
+                                color: '#fbeee3',
+                              }}
+                            >
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 3,
+                                  color: '#f1b98a',
+                                  fontWeight: 600,
+                                }}
+                              >
+                                <Star
+                                  size={12}
+                                  style={{ fill: '#f1b98a', color: '#f1b98a' }}
+                                />
+                                {a.patientRating}/5
+                              </span>
+                              {a.patientReview && (
+                                <span
+                                  style={{
+                                    color: 'rgba(251,238,227,0.68)',
+                                    fontStyle: 'italic',
+                                  }}
+                                >
+                                  &ldquo;{a.patientReview}&rdquo;
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
                       </div>
 
-                      {/* Right side */}
-                      <div style={{
-                        display: 'flex', flexDirection: 'column',
-                        alignItems: 'flex-end', gap: 10,
-                      }}>
+                      {/* Right side actions */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          alignItems: 'flex-end',
+                          gap: 10,
+                        }}
+                      >
                         <StatusBadge status={a.status} />
                         <div className="action-row">
-                          {a.status === 'PENDING' && <>
-                            <motion.button
-                              className="btn btn-sm btn-primary"
-                              disabled={busy === a.id}
-                              onClick={() => handleConfirm(a.id)}
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                            >
-                              {busy === a.id
-                                ? <span className="spinner" />
-                                : <><CheckCircle size={13} />Confirm</>}
-                            </motion.button>
-                            <motion.button
-                              className="btn btn-sm btn-danger"
-                              onClick={() => setModal({ type: 'reject', apptId: a.id })}
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                            >
-                              <XCircle size={13} />Reject
-                            </motion.button>
-                          </>}
+                          {a.status === 'PENDING' && (
+                            <>
+                              <motion.button
+                                className="btn btn-sm btn-primary"
+                                disabled={busy === a.id}
+                                onClick={() => handleConfirm(a.id)}
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                              >
+                                {busy === a.id ? (
+                                  <span className="spinner" />
+                                ) : (
+                                  <>
+                                    <CheckCircle size={13} /> Confirm
+                                  </>
+                                )}
+                              </motion.button>
+                              <motion.button
+                                className="btn btn-sm btn-danger"
+                                onClick={() =>
+                                  setModal({ type: 'reject', apptId: a.id })
+                                }
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                              >
+                                <XCircle size={13} /> Reject
+                              </motion.button>
+                            </>
+                          )}
                           {a.status === 'CONFIRMED' && (
                             <motion.button
-                              className="btn btn-sm btn-outline"
-                              onClick={() => setModal({ type: 'complete', apptId: a.id })}
+                              className="btn btn-sm btn-primary"
+                              onClick={() =>
+                                setModal({ type: 'complete', apptId: a.id })
+                              }
                               whileHover={{ scale: 1.05 }}
                               whileTap={{ scale: 0.95 }}
                             >
-                              <Award size={13} />Complete
+                              <Award size={13} /> Complete
                             </motion.button>
                           )}
                         </div>
@@ -371,14 +590,13 @@ export default function DoctorAppointments() {
         )}
       </div>
 
-      {/* Modals */}
       <AnimatePresence>
         {modal?.type === 'reject' && (
           <NotesModal
             title="Reject Appointment"
             placeholder="Reason for rejection (optional)..."
-            icon={<XCircle size={20} style={{ color: '#f43f5e' }} />}
-            iconBg="linear-gradient(135deg, rgba(244,63,94,.1), rgba(251,113,133,.06))"
+            icon={<XCircle size={20} style={{ color: '#fda4af' }} />}
+            iconBg="rgba(244,63,94,.16)"
             onConfirm={handleReject}
             onClose={() => setModal(null)}
           />
@@ -387,13 +605,13 @@ export default function DoctorAppointments() {
           <NotesModal
             title="Complete Appointment"
             placeholder="Add doctor's notes / prescription..."
-            icon={<Award size={20} style={{ color: '#6366f1' }} />}
-            iconBg="linear-gradient(135deg, rgba(99,102,241,.1), rgba(139,92,246,.06))"
+            icon={<Award size={20} style={{ color: '#f1b98a' }} />}
+            iconBg="rgba(241,185,138,.16)"
             onConfirm={handleComplete}
             onClose={() => setModal(null)}
           />
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }

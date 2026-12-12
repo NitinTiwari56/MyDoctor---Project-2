@@ -115,7 +115,7 @@ public class AddAdminUtil {
 
                     if (rows > 0) {
                         System.out.println();
-                        System.out.println("✅ SUCCESS! New administrator created:");
+                        System.out.println("SUCCESS! New administrator created:");
                         System.out.println("   Name  : " + fullName);
                         System.out.println("   Email : " + email);
                         System.out.println("   Role  : ADMIN");

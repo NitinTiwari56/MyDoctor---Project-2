@@ -2,6 +2,7 @@ package com.mydoctor.controller;
 
 import com.mydoctor.dto.request.AppointmentActionRequest;
 import com.mydoctor.dto.request.BookAppointmentRequest;
+import com.mydoctor.dto.request.RateAppointmentRequest;
 import com.mydoctor.dto.response.ApiResponse;
 import com.mydoctor.dto.response.AppointmentResponse;
 import com.mydoctor.security.UserDetailsImpl;
@@ -66,6 +67,21 @@ public class AppointmentController {
         return ResponseEntity.ok(
                 ApiResponse.success("Appointment cancelled",
                         appointmentService.cancelAppointment(currentUser.getId(), id)));
+    }
+
+    /**
+     * PATCH /api/appointments/{id}/rate
+     * PATIENT: submit or update a 1-5 rating on a COMPLETED appointment
+     */
+    @PatchMapping("/{id}/rate")
+    @PreAuthorize("hasRole('PATIENT')")
+    public ResponseEntity<ApiResponse<AppointmentResponse>> rateAppointment(
+            @AuthenticationPrincipal UserDetailsImpl currentUser,
+            @PathVariable Long id,
+            @Valid @RequestBody RateAppointmentRequest request) {
+        return ResponseEntity.ok(
+                ApiResponse.success("Doctor rating submitted",
+                        appointmentService.rateAppointment(currentUser.getId(), id, request)));
     }
 
     /**

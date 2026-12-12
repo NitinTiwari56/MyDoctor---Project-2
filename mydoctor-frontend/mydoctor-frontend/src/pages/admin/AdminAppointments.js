@@ -7,26 +7,22 @@ import {
   CheckCircle2,
   Clock,
   XCircle,
-  AlertCircle,
   Home,
   Building2,
   Eye,
   Trash2,
-  Check,
   X,
-  CreditCard,
   User,
   Stethoscope,
   MapPin,
-  FileText,
-  Download
+  Download,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import {
   getAdminAppointments,
   updateAdminApptStatus,
-  deleteAdminAppt
+  deleteAdminAppt,
 } from '../../services/api';
 import { exportToCsv } from '../../utils/exportCsv';
 
@@ -58,14 +54,15 @@ export default function AdminAppointments() {
       if (searchTerm) params.search = searchTerm;
 
       const res = await getAdminAppointments(params);
-      setAppointments(res.data.data);
+      const list = res.data.data || [];
+      setAppointments(list);
 
       const targetId = searchParams.get('selected');
       if (targetId) {
-        const found = res.data.data.find(a => a.id === parseInt(targetId));
+        const found = list.find((a) => a.id === parseInt(targetId, 10));
         if (found) setSelectedAppt(found);
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to load appointments');
     } finally {
       setLoading(false);
@@ -95,7 +92,7 @@ export default function AdminAppointments() {
       const res = await updateAdminApptStatus(statusModalAppt.id, {
         status: newStatus,
         doctorNotes,
-        rejectionReason
+        rejectionReason,
       });
       toast.success(`Appointment #${statusModalAppt.id} marked as ${newStatus}`);
       setStatusModalAppt(null);
@@ -158,352 +155,552 @@ export default function AdminAppointments() {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'CONFIRMED':
-        return <span className="badge badge-success"><CheckCircle2 size={12} /> Confirmed</span>;
+        return (
+          <span className="badge badge-confirmed">
+            <CheckCircle2 size={12} style={{ marginRight: 4 }} /> Confirmed
+          </span>
+        );
       case 'PENDING':
-        return <span className="badge badge-warning"><Clock size={12} /> Pending</span>;
+        return (
+          <span className="badge badge-pending">
+            <Clock size={12} style={{ marginRight: 4 }} /> Pending
+          </span>
+        );
       case 'COMPLETED':
-        return <span className="badge badge-primary"><CheckCircle2 size={12} /> Completed</span>;
+        return (
+          <span className="badge badge-completed">
+            <CheckCircle2 size={12} style={{ marginRight: 4 }} /> Completed
+          </span>
+        );
       case 'CANCELLED':
-        return <span className="badge badge-danger"><XCircle size={12} /> Cancelled</span>;
+        return (
+          <span className="badge badge-cancelled">
+            <XCircle size={12} style={{ marginRight: 4 }} /> Cancelled
+          </span>
+        );
       case 'REJECTED':
-        return <span className="badge badge-danger"><XCircle size={12} /> Rejected</span>;
+        return (
+          <span className="badge badge-rejected">
+            <XCircle size={12} style={{ marginRight: 4 }} /> Rejected
+          </span>
+        );
       default:
-        return <span className="badge badge-neutral">{status}</span>;
+        return <span className="badge badge-completed">{status}</span>;
     }
   };
 
   return (
-    <div style={{ padding: '24px 32px', maxWidth: 1400, margin: '0 auto' }}>
-      {/* Top Header */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: 16,
-        marginBottom: 24
-      }}>
+    <>
+      <div className="topbar">
         <div>
-          <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--navy)', letterSpacing: '-0.02em' }}>
-            Appointments Platform Control
-          </h1>
-          <p style={{ color: 'var(--gray-500)', fontSize: '0.92rem' }}>
-            Comprehensive management of clinic visits, home doctor dispatches, and schedule states.
-          </p>
+          <div className="topbar-title">Appointments Platform Control</div>
+          <div className="topbar-subtitle">
+            Comprehensive management of clinic visits, home doctor dispatches &amp; schedule states
+          </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            onClick={handleExportCsv}
-            className="btn btn-secondary"
-            style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 14px' }}
+          <span
+            style={{
+              fontSize: '0.8rem',
+              color: '#fbeee3',
+              background: 'rgba(241, 185, 138, 0.14)',
+              border: '1px solid rgba(241, 185, 138, 0.34)',
+              padding: '7px 14px',
+              borderRadius: 99,
+            }}
           >
+            Total Bookings: <strong style={{ color: '#f1b98a' }}>{appointments.length}</strong>
+          </span>
+
+          <button type="button" onClick={handleExportCsv} className="btn btn-secondary">
             <Download size={15} />
             <span>Export CSV</span>
           </button>
-          <span style={{ fontSize: '0.85rem', color: 'var(--gray-600)', fontWeight: 600 }}>
-            Total Bookings: <strong style={{ color: 'var(--indigo)' }}>{appointments.length}</strong>
-          </span>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div style={{
-        background: 'white',
-        borderRadius: 14,
-        padding: '16px 20px',
-        border: '1px solid var(--gray-200)',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.02)',
-        marginBottom: 20,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: 16
-      }}>
-        <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 280 }}>
-          <div style={{ position: 'relative', width: '100%' }}>
-            <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--gray-400)' }} />
-            <input
-              type="text"
-              className="form-input"
-              style={{ paddingLeft: 38, height: 40 }}
-              placeholder="Search by patient, doctor, reason, symptoms..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-          <button type="submit" className="btn btn-secondary" style={{ height: 40 }}>
-            Search
-          </button>
-        </form>
+      <div className="page">
+        {/* Filter and Search Bar */}
+        <div
+          className="card"
+          style={{
+            padding: '16px 20px',
+            marginBottom: 20,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 16,
+          }}
+        >
+          <form
+            onSubmit={handleSearchSubmit}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 280 }}
+          >
+            <div style={{ position: 'relative', width: '100%' }}>
+              <Search
+                size={16}
+                style={{
+                  position: 'absolute',
+                  left: 13,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  color: '#f1b98a',
+                }}
+              />
+              <input
+                type="text"
+                className="form-input"
+                style={{ paddingLeft: 38, height: 40 }}
+                placeholder="Search by patient, doctor, reason, symptoms..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn-secondary" style={{ height: 40 }}>
+              Search
+            </button>
+          </form>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Filter size={15} style={{ color: 'var(--gray-400)' }} />
-            <span style={{ fontSize: '0.85rem', color: 'var(--gray-600)', fontWeight: 500 }}>Status:</span>
-            <select
-              className="form-input"
-              style={{ height: 38, padding: '0 12px', fontSize: '0.85rem', minWidth: 140 }}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="">All Statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="CONFIRMED">Confirmed</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="CANCELLED">Cancelled</option>
-              <option value="REJECTED">Rejected</option>
-            </select>
-          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Filter size={15} style={{ color: '#f1b98a' }} />
+              <span style={{ fontSize: '0.82rem', color: 'rgba(251, 238, 227, 0.65)' }}>
+                Status:
+              </span>
+              <select
+                className="form-select"
+                style={{ height: 38, padding: '0 12px', fontSize: '0.84rem', minWidth: 145 }}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="">All Statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="CONFIRMED">Confirmed</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="CANCELLED">Cancelled</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--gray-600)', fontWeight: 500 }}>Type:</span>
-            <select
-              className="form-input"
-              style={{ height: 38, padding: '0 12px', fontSize: '0.85rem', minWidth: 130 }}
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-            >
-              <option value="">All Modalities</option>
-              <option value="CLINIC">Clinic Visit</option>
-              <option value="HOME_VISIT">Home Visit</option>
-            </select>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ fontSize: '0.82rem', color: 'rgba(251, 238, 227, 0.65)' }}>Type:</span>
+              <select
+                className="form-select"
+                style={{ height: 38, padding: '0 12px', fontSize: '0.84rem', minWidth: 140 }}
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value)}
+              >
+                <option value="">All Modalities</option>
+                <option value="CLINIC">Clinic Visit</option>
+                <option value="HOME_VISIT">Home Visit</option>
+              </select>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Appointments Table */}
-      <div style={{
-        background: 'white',
-        borderRadius: 16,
-        border: '1px solid var(--gray-200)',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-        overflow: 'hidden'
-      }}>
-        {loading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 260 }}>
-            <div className="spinner" style={{ width: 32, height: 32 }} />
-          </div>
-        ) : appointments.length > 0 ? (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.86rem' }}>
-              <thead>
-                <tr style={{ background: 'var(--gray-50)', borderBottom: '1px solid var(--gray-200)', textAlign: 'left', color: 'var(--gray-500)' }}>
-                  <th style={{ padding: '14px 16px', fontWeight: 600 }}>Appt #</th>
-                  <th style={{ padding: '14px 16px', fontWeight: 600 }}>Patient</th>
-                  <th style={{ padding: '14px 16px', fontWeight: 600 }}>Doctor</th>
-                  <th style={{ padding: '14px 16px', fontWeight: 600 }}>Schedule</th>
-                  <th style={{ padding: '14px 16px', fontWeight: 600 }}>Type</th>
-                  <th style={{ padding: '14px 16px', fontWeight: 600 }}>Status</th>
-                  <th style={{ padding: '14px 16px', fontWeight: 600 }}>Payment</th>
-                  <th style={{ padding: '14px 16px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {appointments.map((appt) => (
-                  <tr key={appt.id} style={{ borderBottom: '1px solid var(--gray-100)', transition: 'background 0.2s' }}>
-                    <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--navy)' }}>
-                      #{appt.id}
-                    </td>
-
-                    {/* Patient */}
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ fontWeight: 600, color: 'var(--gray-800)' }}>{appt.patientName || 'Unknown Patient'}</div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--gray-400)' }}>{appt.patientPhone || 'No phone'}</div>
-                    </td>
-
-                    {/* Doctor */}
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ fontWeight: 600, color: 'var(--gray-800)' }}>{appt.doctorName || 'Doctor'}</div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--indigo)' }}>{appt.doctorSpecialization}</div>
-                    </td>
-
-                    {/* Schedule */}
-                    <td style={{ padding: '14px 16px' }}>
-                      <div style={{ fontWeight: 600 }}>{appt.appointmentDate || 'Not set'}</div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--gray-500)' }}>
-                        {appt.startTime ? `${appt.startTime} - ${appt.endTime}` : 'No slot'}
-                      </div>
-                    </td>
-
-                    {/* Type */}
-                    <td style={{ padding: '14px 16px' }}>
-                      {appt.appointmentType === 'HOME_VISIT' ? (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.76rem', color: 'var(--teal-dark)', fontWeight: 600 }}>
-                          <Home size={12} /> Home Visit
-                        </span>
-                      ) : (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.76rem', color: 'var(--indigo)', fontWeight: 600 }}>
-                          <Building2 size={12} /> Clinic
-                        </span>
-                      )}
-                    </td>
-
-                    {/* Status */}
-                    <td style={{ padding: '14px 16px' }}>
-                      {getStatusBadge(appt.status)}
-                    </td>
-
-                    {/* Payment */}
-                    <td style={{ padding: '14px 16px' }}>
-                      {appt.paymentStatus === 'PAID' ? (
-                        <span style={{ fontSize: '0.74rem', color: 'var(--green)', fontWeight: 700, background: 'var(--green-pale)', padding: '2px 6px', borderRadius: 6 }}>
-                          PAID
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: '0.74rem', color: 'var(--gray-500)', background: 'var(--gray-100)', padding: '2px 6px', borderRadius: 6 }}>
-                          {appt.paymentStatus || 'UNPAID'}
-                        </span>
-                      )}
-                    </td>
-
-                    {/* Actions */}
-                    <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: 6 }}>
-                        <button
-                          onClick={() => setSelectedAppt(appt)}
-                          className="btn btn-secondary"
-                          style={{ padding: '6px 10px', fontSize: '0.76rem' }}
-                          title="View Details"
-                        >
-                          <Eye size={13} />
-                        </button>
-
-                        <button
-                          onClick={() => handleOpenStatusModal(appt)}
-                          className="btn btn-primary"
-                          style={{ padding: '6px 10px', fontSize: '0.76rem' }}
-                          title="Update Status"
-                        >
-                          Status
-                        </button>
-
-                        <button
-                          onClick={() => setDeletingAppt(appt)}
-                          className="btn"
-                          style={{ padding: '6px 10px', fontSize: '0.76rem', background: 'var(--red-pale)', color: 'var(--red)', border: 'none' }}
-                          title="Delete appointment"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </td>
+        {/* Appointments Table */}
+        <div className="card">
+          {loading ? (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 260 }}>
+              <div className="spinner spinner-dark" style={{ width: 32, height: 32 }} />
+            </div>
+          ) : appointments.length > 0 ? (
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Appt #</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Schedule</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div style={{ textAlign: 'center', padding: '50px 0', color: 'var(--gray-400)' }}>
-            No appointments match the selected filters.
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {appointments.map((appt) => (
+                    <tr key={appt.id}>
+                      <td style={{ fontWeight: 600, color: '#f1b98a' }}>#{appt.id}</td>
+
+                      <td>
+                        <div style={{ fontWeight: 500, color: '#fbeee3' }}>
+                          {appt.patientName || 'Unknown Patient'}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: 'rgba(251, 238, 227, 0.5)' }}>
+                          {appt.patientPhone || 'No phone'}
+                        </div>
+                      </td>
+
+                      <td>
+                        <div style={{ fontWeight: 500, color: '#fbeee3' }}>
+                          {appt.doctorName || 'Doctor'}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: '#f1b98a' }}>
+                          {appt.doctorSpecialization}
+                        </div>
+                      </td>
+
+                      <td>
+                        <div style={{ fontWeight: 500, color: '#fbeee3' }}>
+                          {appt.appointmentDate || 'Not set'}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: 'rgba(251, 238, 227, 0.5)' }}>
+                          {appt.startTime ? `${appt.startTime} - ${appt.endTime}` : 'No slot'}
+                        </div>
+                      </td>
+
+                      <td>
+                        {appt.appointmentType === 'HOME_VISIT' ? (
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              fontSize: '0.77rem',
+                              color: '#6ee7b7',
+                              fontWeight: 500,
+                            }}
+                          >
+                            <Home size={12} /> Home Visit
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              fontSize: '0.77rem',
+                              color: '#f1b98a',
+                              fontWeight: 500,
+                            }}
+                          >
+                            <Building2 size={12} /> Clinic
+                          </span>
+                        )}
+                      </td>
+
+                      <td>{getStatusBadge(appt.status)}</td>
+
+                      <td>
+                        {appt.paymentStatus === 'PAID' ? (
+                          <span
+                            style={{
+                              fontSize: '0.72rem',
+                              color: '#6ee7b7',
+                              fontWeight: 600,
+                              background: 'rgba(52, 211, 153, 0.14)',
+                              border: '1px solid rgba(52, 211, 153, 0.3)',
+                              padding: '2px 8px',
+                              borderRadius: 99,
+                            }}
+                          >
+                            PAID
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              fontSize: '0.72rem',
+                              color: 'rgba(251, 238, 227, 0.55)',
+                              background: 'rgba(251, 238, 227, 0.08)',
+                              border: '1px solid rgba(251, 238, 227, 0.16)',
+                              padding: '2px 8px',
+                              borderRadius: 99,
+                            }}
+                          >
+                            {appt.paymentStatus || 'UNPAID'}
+                          </span>
+                        )}
+                      </td>
+
+                      <td style={{ textAlign: 'right' }}>
+                        <div style={{ display: 'inline-flex', gap: 6 }}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedAppt(appt)}
+                            className="btn btn-sm btn-secondary"
+                            title="View Details"
+                          >
+                            <Eye size={13} />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleOpenStatusModal(appt)}
+                            className="btn btn-sm btn-primary"
+                            title="Update Status"
+                          >
+                            Status
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setDeletingAppt(appt)}
+                            className="btn btn-sm btn-danger"
+                            title="Delete appointment"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty-state">
+              <CalendarCheck size={42} />
+              <h3>No appointments match the selected filters</h3>
+              <p>Try resetting the status, modality, or search query.</p>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* VIEW FULL DETAILS DRAWER / MODAL */}
+      {/* VIEW FULL DETAILS MODAL */}
       <AnimatePresence>
         {selectedAppt && (
-          <div style={{
-            position: 'fixed', inset: 0, zIndex: 999,
-            background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20
-          }}>
+          <motion.div
+            className="modal-overlay"
+            onClick={() => setSelectedAppt(null)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             <motion.div
+              className="modal"
+              style={{ maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', padding: 28 }}
+              onClick={(e) => e.stopPropagation()}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              style={{
-                background: 'white', borderRadius: 20, width: '100%', maxWidth: 580,
-                maxHeight: '90vh', overflowY: 'auto', padding: 28, position: 'relative',
-                boxShadow: '0 20px 50px rgba(0,0,0,0.2)'
-              }}
             >
               <button
+                type="button"
                 onClick={() => setSelectedAppt(null)}
-                style={{ position: 'absolute', right: 20, top: 20, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--gray-400)' }}
+                style={{
+                  position: 'absolute',
+                  right: 20,
+                  top: 20,
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'rgba(251, 238, 227, 0.55)',
+                }}
               >
                 <X size={20} />
               </button>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: 'var(--indigo)', background: 'rgba(99,102,241,0.1)', padding: '3px 10px', borderRadius: 8 }}>
+                <span
+                  style={{
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                    color: '#f1b98a',
+                    background: 'rgba(241, 185, 138, 0.14)',
+                    border: '1px solid rgba(241, 185, 138, 0.3)',
+                    padding: '3px 10px',
+                    borderRadius: 99,
+                  }}
+                >
                   Appointment #{selectedAppt.id}
                 </span>
                 {getStatusBadge(selectedAppt.status)}
               </div>
 
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--navy)', marginBottom: 18 }}>
+              <h2
+                style={{
+                  fontFamily: '"Inter Tight", sans-serif',
+                  fontSize: '1.35rem',
+                  fontWeight: 500,
+                  color: '#fbeee3',
+                  marginBottom: 18,
+                }}
+              >
                 Appointment Full Record
               </h2>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: '0.88rem' }}>
-                {/* Patient card */}
-                <div style={{ padding: '12px 16px', background: 'var(--gray-50)', borderRadius: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--navy)', fontWeight: 700, marginBottom: 4 }}>
-                    <User size={15} style={{ color: 'var(--indigo)' }} /> Patient Information
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: '0.86rem' }}>
+                <div
+                  style={{
+                    padding: '13px 16px',
+                    background: 'rgba(13, 6, 3, 0.45)',
+                    border: '1px solid rgba(251, 238, 227, 0.14)',
+                    borderRadius: 12,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      color: '#f1b98a',
+                      fontWeight: 600,
+                      marginBottom: 4,
+                    }}
+                  >
+                    <User size={15} /> Patient Information
                   </div>
-                  <div style={{ color: 'var(--gray-800)', fontWeight: 600 }}>{selectedAppt.patientName}</div>
-                  <div style={{ color: 'var(--gray-500)', fontSize: '0.8rem' }}>Contact: {selectedAppt.patientPhone || 'N/A'}</div>
+                  <div style={{ color: '#fbeee3', fontWeight: 500 }}>
+                    {selectedAppt.patientName}
+                  </div>
+                  <div style={{ color: 'rgba(251, 238, 227, 0.6)', fontSize: '0.8rem' }}>
+                    Contact: {selectedAppt.patientPhone || 'N/A'}
+                  </div>
                   {selectedAppt.patientAddress && (
-                    <div style={{ color: 'var(--gray-600)', fontSize: '0.8rem', marginTop: 4, display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <MapPin size={13} /> Address: {selectedAppt.patientAddress}
+                    <div
+                      style={{
+                        color: 'rgba(251, 238, 227, 0.72)',
+                        fontSize: '0.8rem',
+                        marginTop: 4,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 4,
+                      }}
+                    >
+                      <MapPin size={13} style={{ color: '#f1b98a' }} /> Address:{' '}
+                      {selectedAppt.patientAddress}
                     </div>
                   )}
                 </div>
 
-                {/* Doctor card */}
-                <div style={{ padding: '12px 16px', background: 'var(--gray-50)', borderRadius: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--navy)', fontWeight: 700, marginBottom: 4 }}>
-                    <Stethoscope size={15} style={{ color: 'var(--teal-dark)' }} /> Healthcare Specialist
+                <div
+                  style={{
+                    padding: '13px 16px',
+                    background: 'rgba(13, 6, 3, 0.45)',
+                    border: '1px solid rgba(251, 238, 227, 0.14)',
+                    borderRadius: 12,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      color: '#6ee7b7',
+                      fontWeight: 600,
+                      marginBottom: 4,
+                    }}
+                  >
+                    <Stethoscope size={15} /> Healthcare Specialist
                   </div>
-                  <div style={{ color: 'var(--gray-800)', fontWeight: 600 }}>{selectedAppt.doctorName}</div>
-                  <div style={{ color: 'var(--teal-dark)', fontSize: '0.8rem' }}>{selectedAppt.doctorSpecialization}</div>
+                  <div style={{ color: '#fbeee3', fontWeight: 500 }}>
+                    {selectedAppt.doctorName}
+                  </div>
+                  <div style={{ color: '#f1b98a', fontSize: '0.8rem' }}>
+                    {selectedAppt.doctorSpecialization}
+                  </div>
                 </div>
 
-                {/* Timing */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  <div style={{ padding: '10px 14px', background: 'var(--gray-50)', borderRadius: 10 }}>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--gray-500)' }}>Date & Slot</div>
-                    <div style={{ fontWeight: 700, color: 'var(--navy)' }}>{selectedAppt.appointmentDate || 'Not set'}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--gray-500)' }}>{selectedAppt.startTime} - {selectedAppt.endTime}</div>
+                  <div
+                    style={{
+                      padding: '11px 14px',
+                      background: 'rgba(13, 6, 3, 0.45)',
+                      border: '1px solid rgba(251, 238, 227, 0.14)',
+                      borderRadius: 12,
+                    }}
+                  >
+                    <div style={{ fontSize: '0.73rem', color: 'rgba(251, 238, 227, 0.55)' }}>
+                      Date &amp; Slot
+                    </div>
+                    <div style={{ fontWeight: 500, color: '#fbeee3', marginTop: 2 }}>
+                      {selectedAppt.appointmentDate || 'Not set'}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#f1b98a' }}>
+                      {selectedAppt.startTime} - {selectedAppt.endTime}
+                    </div>
                   </div>
-                  <div style={{ padding: '10px 14px', background: 'var(--gray-50)', borderRadius: 10 }}>
-                    <div style={{ fontSize: '0.74rem', color: 'var(--gray-500)' }}>Consultation Mode</div>
-                    <div style={{ fontWeight: 700, color: 'var(--navy)' }}>{selectedAppt.appointmentType}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--indigo)' }}>Payment: {selectedAppt.paymentStatus || 'UNPAID'}</div>
+                  <div
+                    style={{
+                      padding: '11px 14px',
+                      background: 'rgba(13, 6, 3, 0.45)',
+                      border: '1px solid rgba(251, 238, 227, 0.14)',
+                      borderRadius: 12,
+                    }}
+                  >
+                    <div style={{ fontSize: '0.73rem', color: 'rgba(251, 238, 227, 0.55)' }}>
+                      Consultation Mode
+                    </div>
+                    <div style={{ fontWeight: 500, color: '#fbeee3', marginTop: 2 }}>
+                      {selectedAppt.appointmentType}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: '#6ee7b7' }}>
+                      Payment: {selectedAppt.paymentStatus || 'UNPAID'}
+                    </div>
                   </div>
                 </div>
 
-                {/* Clinical details */}
-                <div style={{ padding: '12px 16px', background: 'var(--gray-50)', borderRadius: 12 }}>
-                  <div style={{ fontWeight: 700, color: 'var(--gray-800)', marginBottom: 4 }}>Reason for Visit:</div>
-                  <div style={{ color: 'var(--gray-600)', marginBottom: 8 }}>{selectedAppt.reasonForVisit || 'None noted'}</div>
+                <div
+                  style={{
+                    padding: '13px 16px',
+                    background: 'rgba(13, 6, 3, 0.45)',
+                    border: '1px solid rgba(251, 238, 227, 0.14)',
+                    borderRadius: 12,
+                  }}
+                >
+                  <div style={{ fontWeight: 600, color: '#f1b98a', marginBottom: 4 }}>
+                    Reason for Visit:
+                  </div>
+                  <div style={{ color: 'rgba(251, 238, 227, 0.82)', marginBottom: 10 }}>
+                    {selectedAppt.reasonForVisit || 'None noted'}
+                  </div>
 
-                  <div style={{ fontWeight: 700, color: 'var(--gray-800)', marginBottom: 4 }}>Symptoms:</div>
-                  <div style={{ color: 'var(--gray-600)' }}>{selectedAppt.symptoms || 'None noted'}</div>
+                  <div style={{ fontWeight: 600, color: '#f1b98a', marginBottom: 4 }}>
+                    Symptoms:
+                  </div>
+                  <div style={{ color: 'rgba(251, 238, 227, 0.82)' }}>
+                    {selectedAppt.symptoms || 'None noted'}
+                  </div>
                 </div>
 
                 {selectedAppt.doctorNotes && (
-                  <div style={{ padding: '12px 16px', background: 'rgba(99,102,241,0.06)', borderRadius: 12, border: '1px solid rgba(99,102,241,0.15)' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--indigo)', marginBottom: 4 }}>Doctor Clinical Notes:</div>
-                    <div style={{ color: 'var(--gray-800)' }}>{selectedAppt.doctorNotes}</div>
+                  <div
+                    style={{
+                      padding: '13px 16px',
+                      background: 'rgba(241, 185, 138, 0.1)',
+                      borderRadius: 12,
+                      border: '1px solid rgba(241, 185, 138, 0.3)',
+                    }}
+                  >
+                    <div style={{ fontWeight: 600, color: '#f1b98a', marginBottom: 4 }}>
+                      Doctor Clinical Notes:
+                    </div>
+                    <div style={{ color: '#fbeee3' }}>{selectedAppt.doctorNotes}</div>
                   </div>
                 )}
 
                 {selectedAppt.rejectionReason && (
-                  <div style={{ padding: '12px 16px', background: 'rgba(244,63,94,0.06)', borderRadius: 12, border: '1px solid rgba(244,63,94,0.15)' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--red)', marginBottom: 4 }}>Cancellation / Rejection Reason:</div>
-                    <div style={{ color: 'var(--gray-800)' }}>{selectedAppt.rejectionReason}</div>
+                  <div
+                    style={{
+                      padding: '13px 16px',
+                      background: 'rgba(244, 63, 94, 0.12)',
+                      borderRadius: 12,
+                      border: '1px solid rgba(244, 63, 94, 0.3)',
+                    }}
+                  >
+                    <div style={{ fontWeight: 600, color: '#fda4af', marginBottom: 4 }}>
+                      Cancellation / Rejection Reason:
+                    </div>
+                    <div style={{ color: '#fbeee3' }}>{selectedAppt.rejectionReason}</div>
                   </div>
                 )}
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-                <button onClick={() => setSelectedAppt(null)} className="btn btn-secondary">
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 22 }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedAppt(null)}
+                  className="btn btn-secondary"
+                >
                   Close
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     const a = selectedAppt;
                     setSelectedAppt(null);
@@ -515,46 +712,65 @@ export default function AdminAppointments() {
                 </button>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
       {/* UPDATE STATUS MODAL */}
       <AnimatePresence>
         {statusModalAppt && (
-          <div style={{
-            position: 'fixed', inset: 0, zIndex: 999,
-            background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20
-          }}>
+          <motion.div
+            className="modal-overlay"
+            onClick={() => setStatusModalAppt(null)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             <motion.div
+              className="modal"
+              style={{ maxWidth: 480, padding: 28 }}
+              onClick={(e) => e.stopPropagation()}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              style={{
-                background: 'white', borderRadius: 20, width: '100%', maxWidth: 480,
-                padding: 28, position: 'relative', boxShadow: '0 20px 50px rgba(0,0,0,0.2)'
-              }}
             >
               <button
+                type="button"
                 onClick={() => setStatusModalAppt(null)}
-                style={{ position: 'absolute', right: 20, top: 20, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--gray-400)' }}
+                style={{
+                  position: 'absolute',
+                  right: 20,
+                  top: 20,
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'rgba(251, 238, 227, 0.55)',
+                }}
               >
                 <X size={20} />
               </button>
 
-              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--navy)', marginBottom: 6 }}>
+              <h2
+                style={{
+                  fontFamily: '"Inter Tight", sans-serif',
+                  fontSize: '1.35rem',
+                  fontWeight: 500,
+                  color: '#fbeee3',
+                  marginBottom: 6,
+                }}
+              >
                 Override Appointment Status
               </h2>
-              <p style={{ color: 'var(--gray-500)', fontSize: '0.85rem', marginBottom: 20 }}>
-                Updating booking #{statusModalAppt.id} ({statusModalAppt.patientName} with {statusModalAppt.doctorName})
+              <p style={{ color: 'rgba(251, 238, 227, 0.6)', fontSize: '0.84rem', marginBottom: 20 }}>
+                Updating booking #{statusModalAppt.id} ({statusModalAppt.patientName} with{' '}
+                {statusModalAppt.doctorName})
               </p>
 
               <form onSubmit={handleStatusSubmit}>
-                <div className="form-group" style={{ marginBottom: 16 }}>
+                <div className="form-group">
                   <label className="form-label">New Status</label>
                   <select
-                    className="form-input"
+                    className="form-select"
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value)}
                   >
@@ -567,10 +783,10 @@ export default function AdminAppointments() {
                 </div>
 
                 {newStatus === 'COMPLETED' && (
-                  <div className="form-group" style={{ marginBottom: 16 }}>
+                  <div className="form-group">
                     <label className="form-label">Doctor / Clinical Notes</label>
                     <textarea
-                      className="form-input"
+                      className="form-textarea"
                       rows={3}
                       placeholder="Add summary notes or prescribed guidance..."
                       value={doctorNotes}
@@ -580,10 +796,10 @@ export default function AdminAppointments() {
                 )}
 
                 {(newStatus === 'CANCELLED' || newStatus === 'REJECTED') && (
-                  <div className="form-group" style={{ marginBottom: 16 }}>
+                  <div className="form-group">
                     <label className="form-label">Reason for Cancellation / Rejection</label>
                     <textarea
-                      className="form-input"
+                      className="form-textarea"
                       rows={3}
                       placeholder="Specify reason to inform patient & doctor..."
                       value={rejectionReason}
@@ -600,54 +816,77 @@ export default function AdminAppointments() {
                   >
                     Cancel
                   </button>
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={updating}
-                  >
+                  <button type="submit" className="btn btn-primary" disabled={updating}>
                     {updating ? 'Saving...' : 'Apply Status Override'}
                   </button>
                 </div>
               </form>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
       {/* DELETE APPOINTMENT CONFIRMATION */}
       <AnimatePresence>
         {deletingAppt && (
-          <div style={{
-            position: 'fixed', inset: 0, zIndex: 999,
-            background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20
-          }}>
+          <motion.div
+            className="modal-overlay"
+            onClick={() => setDeletingAppt(null)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             <motion.div
+              className="modal"
+              style={{ maxWidth: 400, padding: 28, textAlign: 'center' }}
+              onClick={(e) => e.stopPropagation()}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              style={{
-                background: 'white', borderRadius: 20, width: '100%', maxWidth: 400,
-                padding: 26, textAlign: 'center', boxShadow: '0 20px 50px rgba(0,0,0,0.2)'
-              }}
             >
-              <div style={{
-                width: 48, height: 48, borderRadius: 14, background: 'var(--red-pale)',
-                color: 'var(--red)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                margin: '0 auto 16px auto'
-              }}>
-                <Trash2 size={24} />
+              <div
+                style={{
+                  width: 50,
+                  height: 50,
+                  borderRadius: 14,
+                  background: 'rgba(244, 63, 94, 0.14)',
+                  border: '1px solid rgba(244, 63, 94, 0.3)',
+                  color: '#fb7185',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 16px',
+                }}
+              >
+                <Trash2 size={23} />
               </div>
 
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--navy)', marginBottom: 8 }}>
+              <h3
+                style={{
+                  fontFamily: '"Inter Tight", sans-serif',
+                  fontSize: '1.22rem',
+                  fontWeight: 500,
+                  color: '#fbeee3',
+                  marginBottom: 8,
+                }}
+              >
                 Delete Appointment #{deletingAppt.id}?
               </h3>
-              <p style={{ color: 'var(--gray-500)', fontSize: '0.88rem', marginBottom: 22 }}>
-                This record will be permanently deleted from the database and the associated slot will be restored to Available.
+              <p
+                style={{
+                  color: 'rgba(251, 238, 227, 0.62)',
+                  fontSize: '0.86rem',
+                  marginBottom: 22,
+                  lineHeight: 1.55,
+                }}
+              >
+                This record will be permanently deleted and the associated time slot restored to
+                Available.
               </p>
 
               <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
                 <button
+                  type="button"
                   onClick={() => setDeletingAppt(null)}
                   className="btn btn-secondary"
                   style={{ flex: 1 }}
@@ -655,17 +894,18 @@ export default function AdminAppointments() {
                   Cancel
                 </button>
                 <button
+                  type="button"
                   onClick={handleDeleteConfirm}
-                  className="btn"
-                  style={{ flex: 1, background: 'var(--red)', color: 'white' }}
+                  className="btn btn-danger"
+                  style={{ flex: 1 }}
                 >
                   Delete Record
                 </button>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }

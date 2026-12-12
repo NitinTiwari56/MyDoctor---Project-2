@@ -1,9 +1,8 @@
 package com.mydoctor.service.impl;
 
 import com.mydoctor.dto.request.CreateUserAdminRequest;
+import com.mydoctor.dto.request.RegisterAdminRequest;
 import com.mydoctor.dto.request.UpdateAppointmentStatusAdminRequest;
-import com.mydoctor.dto.request.UpdateDoctorAdminRequest;
-import com.mydoctor.dto.request.UpdateUserAdminRequest;
 import com.mydoctor.dto.response.AdminStatsResponse;
 import com.mydoctor.dto.response.AdminUserResponse;
 import com.mydoctor.dto.response.AppointmentResponse;
@@ -18,9 +17,14 @@ import com.mydoctor.enums.SlotStatus;
 import com.mydoctor.exception.BadRequestException;
 import com.mydoctor.exception.ResourceNotFoundException;
 import com.mydoctor.repository.*;
+import com.mydoctor.security.UserDetailsImpl;
 import com.mydoctor.service.AdminService;
+import com.mydoctor.service.ChatbotContextCacheService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +34,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AdminServiceImpl implements AdminService {
 
     private final UserRepository userRepository;
@@ -39,6 +44,7 @@ public class AdminServiceImpl implements AdminService {
     private final PaymentRepository paymentRepository;
     private final TimeSlotRepository timeSlotRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ChatbotContextCacheService chatbotContextCacheService;
 
     @Override
     @Transactional(readOnly = true)
@@ -60,68 +66,110 @@ public class AdminServiceImpl implements AdminService {
         long cancelled = allAppointments.stream().filter(a -> a.getStatus() == AppointmentStatus.CANCELLED).count();
         long rejected = allAppointments.stream().filter(a -> a.getStatus() == AppointmentStatus.REJECTED).count();
 
-        // Calculate Revenue: from paid payments or completed appointments
-        long paidPaymentsSum = paymentRepository.findAll().stream()
+        // Calculate real settled revenue without double-counting appointments whose Payment rows were created before appointment_id linking
+        List<Payment> paidPayments = paymentRepository.findAll().stream()
                 .filter(p -> p.getStatus() == PaymentStatus.PAID && p.getAmount() != null)
-                .mapToLong(p -> p.getAmount() / 100)
-                .sum();
+                .collect(Collectors.toList());
 
-        long completedRevenueEstimate = allAppointments.stream()
-                .filter(a -> a.getStatus() == AppointmentStatus.COMPLETED)
-                .mapToLong(a -> {
-                    if (a.getDoctor() != null) {
-                        return a.getAppointmentType() == AppointmentType.HOME_VISIT
-                                ? a.getDoctor().getConsultationFeeHome()
-                                : a.getDoctor().getConsultationFeeClinic();
-                    }
-                    return 0L;
-                }).sum();
+        Map<Long, Long> paidAmountByApptId = new HashMap<>();
+        Map<String, Payment> paidByPaymentRef = new HashMap<>();
+        Map<String, Payment> paidByOrderRef = new HashMap<>();
+        Set<Long> matchedPaymentIds = new HashSet<>();
 
-        long totalRevenue = Math.max(paidPaymentsSum, completedRevenueEstimate);
+        for (Payment p : paidPayments) {
+            long inr = p.getAmount() / 100L;
+            if (p.getAppointment() != null && p.getAppointment().getId() != null) {
+                paidAmountByApptId.merge(p.getAppointment().getId(), inr, Long::sum);
+            }
+            if (p.getRazorpayPaymentId() != null && !p.getRazorpayPaymentId().isBlank()) {
+                paidByPaymentRef.put(p.getRazorpayPaymentId(), p);
+            }
+            if (p.getRazorpayOrderId() != null && !p.getRazorpayOrderId().isBlank()) {
+                paidByOrderRef.put(p.getRazorpayOrderId(), p);
+            }
+        }
 
-        // Specialization breakdown
+        Map<Long, Long> resolvedApptRevMap = new HashMap<>();
+        for (Appointment a : allAppointments) {
+            long rev = 0L;
+            if (a.getId() != null && paidAmountByApptId.containsKey(a.getId())) {
+                rev = paidAmountByApptId.get(a.getId());
+                paidPayments.stream()
+                        .filter(p -> p.getAppointment() != null && a.getId().equals(p.getAppointment().getId()))
+                        .forEach(p -> matchedPaymentIds.add(p.getId()));
+            } else if (a.getRazorpayPaymentId() != null && paidByPaymentRef.containsKey(a.getRazorpayPaymentId())) {
+                Payment matched = paidByPaymentRef.get(a.getRazorpayPaymentId());
+                rev = matched.getAmount() / 100L;
+                matchedPaymentIds.add(matched.getId());
+            } else if (a.getRazorpayOrderId() != null && paidByOrderRef.containsKey(a.getRazorpayOrderId())) {
+                Payment matched = paidByOrderRef.get(a.getRazorpayOrderId());
+                rev = matched.getAmount() / 100L;
+                matchedPaymentIds.add(matched.getId());
+            } else if (a.getStatus() == AppointmentStatus.COMPLETED
+                    && !"PAID".equalsIgnoreCase(a.getPaymentStatus())
+                    && a.getRazorpayPaymentId() == null
+                    && a.getDoctor() != null) {
+                Integer fee = a.getAppointmentType() == AppointmentType.HOME_VISIT
+                        ? a.getDoctor().getConsultationFeeHome()
+                        : a.getDoctor().getConsultationFeeClinic();
+                rev = fee != null ? fee.longValue() : 0L;
+            }
+            if (a.getId() != null) {
+                resolvedApptRevMap.put(a.getId(), rev);
+            }
+        }
+
+        List<Payment> unmatchedPaidPayments = paidPayments.stream()
+                .filter(p -> p.getId() == null || !matchedPaymentIds.contains(p.getId()))
+                .collect(Collectors.toList());
+
+        long appointmentsRevenue = resolvedApptRevMap.values().stream().mapToLong(Long::longValue).sum();
+        long standalonePaidSum = unmatchedPaidPayments.stream().mapToLong(p -> p.getAmount() / 100L).sum();
+        long totalRevenue = appointmentsRevenue + standalonePaidSum;
+
+        // Specialization breakdown (real counts only)
         Map<String, Long> specializationStats = allDoctors.stream()
                 .collect(Collectors.groupingBy(
                         d -> (d.getSpecialization() != null && !d.getSpecialization().isBlank()) ? d.getSpecialization() : "General",
                         Collectors.counting()
                 ));
 
-        // Appointment type breakdown
+        // Appointment type breakdown (real counts only)
         Map<String, Long> appointmentTypeStats = allAppointments.stream()
                 .collect(Collectors.groupingBy(
                         a -> a.getAppointmentType() != null ? a.getAppointmentType().name() : "CLINIC",
                         Collectors.counting()
                 ));
 
-        // Monthly revenue trend (last 6 months with realistic timeline)
+        // Monthly revenue trend — 100% real database values (0 when no revenue in that month)
         Map<String, Long> monthlyRevenueTrend = new LinkedHashMap<>();
         java.time.LocalDate now = java.time.LocalDate.now();
         for (int i = 5; i >= 0; i--) {
             java.time.LocalDate monthDate = now.minusMonths(i);
             String monthName = monthDate.getMonth().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH) + " " + monthDate.getYear();
-            long monthRev = allAppointments.stream()
-                    .filter(a -> a.getCreatedAt() != null && a.getCreatedAt().getMonth() == monthDate.getMonth() && a.getCreatedAt().getYear() == monthDate.getYear())
-                    .filter(a -> a.getStatus() == AppointmentStatus.COMPLETED || "PAID".equalsIgnoreCase(a.getPaymentStatus()))
-                    .mapToLong(a -> a.getDoctor() != null ? a.getDoctor().getConsultationFeeClinic() : 500L)
+            long monthApptRev = allAppointments.stream()
+                    .filter(a -> a.getCreatedAt() != null
+                            && a.getCreatedAt().getMonth() == monthDate.getMonth()
+                            && a.getCreatedAt().getYear() == monthDate.getYear())
+                    .mapToLong(a -> resolvedApptRevMap.getOrDefault(a.getId(), 0L))
                     .sum();
-            // Provide sensible minimum baseline so visual charts are immediately impressive
-            if (monthRev == 0 && totalRevenue > 0) {
-                monthRev = (long) (totalRevenue * (0.12 + (0.15 * (5 - i))));
-            }
-            monthlyRevenueTrend.put(monthName, monthRev);
+            long monthStandaloneRev = unmatchedPaidPayments.stream()
+                    .filter(p -> p.getCreatedAt() != null
+                            && p.getCreatedAt().getMonth() == monthDate.getMonth()
+                            && p.getCreatedAt().getYear() == monthDate.getYear())
+                    .mapToLong(p -> p.getAmount() / 100L)
+                    .sum();
+            monthlyRevenueTrend.put(monthName, monthApptRev + monthStandaloneRev);
         }
 
-        // Daily appointment volume trend (last 7 days)
+        // Daily appointment volume trend (last 7 days) — 100% real booking counts (0 when none)
         Map<String, Long> dailyAppointmentTrend = new LinkedHashMap<>();
         for (int i = 6; i >= 0; i--) {
             java.time.LocalDate day = now.minusDays(i);
-            String dayLabel = day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH) + " (" + day.getDayOfMonth() + ")";
+            String dayLabel = day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH) + " " + day.getDayOfMonth();
             long dayCount = allAppointments.stream()
                     .filter(a -> a.getCreatedAt() != null && a.getCreatedAt().toLocalDate().isEqual(day))
                     .count();
-            if (dayCount == 0 && totalAppointments > 0) {
-                dayCount = Math.max(1, (totalAppointments % (i + 2)) + 1);
-            }
             dailyAppointmentTrend.put(dayLabel, dayCount);
         }
 
@@ -177,32 +225,20 @@ public class AdminServiceImpl implements AdminService {
     public AdminUserResponse toggleUserStatus(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        if (user.getRole() == Role.ADMIN && user.isActive()) {
+            Long currentAdminId = getCurrentAdminUserId();
+            if (currentAdminId != null && currentAdminId.equals(user.getId())) {
+                throw new BadRequestException("You cannot deactivate your own administrator account");
+            }
+            ensureNotLastActiveAdmin("deactivate");
+        }
+
         user.setActive(!user.isActive());
         userRepository.save(user);
-        return mapToAdminUserResponse(user);
-    }
-
-    @Override
-    @Transactional
-    public AdminUserResponse updateUser(Long userId, UpdateUserAdminRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-
-        if (!user.getEmail().equalsIgnoreCase(request.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
-            throw new BadRequestException("Email already in use: " + request.getEmail());
+        if (user.getRole() == Role.DOCTOR) {
+            chatbotContextCacheService.evictDoctorsCatalog();
         }
-
-        user.setFullName(request.getFullName());
-        user.setEmail(request.getEmail());
-        user.setPhone(request.getPhone());
-        if (request.getRole() != null) {
-            user.setRole(request.getRole());
-        }
-        if (request.getActive() != null) {
-            user.setActive(request.getActive());
-        }
-
-        userRepository.save(user);
         return mapToAdminUserResponse(user);
     }
 
@@ -238,6 +274,7 @@ public class AdminServiceImpl implements AdminService {
                     .build();
             doctorProfileRepository.save(doctorProfile);
             user.setDoctorProfile(doctorProfile);
+            chatbotContextCacheService.evictDoctorsCatalog();
         } else if (request.getRole() == Role.PATIENT) {
             PatientProfile patientProfile = PatientProfile.builder()
                     .user(user)
@@ -254,10 +291,83 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
+    public AdminUserResponse registerAdmin(RegisterAdminRequest request) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new BadRequestException("Email is already registered: " + normalizedEmail);
+        }
+
+        User admin = User.builder()
+                .fullName(request.getFullName().trim())
+                .email(normalizedEmail)
+                .password(passwordEncoder.encode(request.getPassword()))
+                .phone(request.getPhone().trim())
+                .role(Role.ADMIN)
+                .active(true)
+                .build();
+
+        admin = userRepository.save(admin);
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String actor = (auth != null && auth.getName() != null) ? auth.getName() : "system";
+        log.info(">> Audit: Administrator [{}] registered new administrator [{}]", actor, admin.getEmail());
+
+        return mapToAdminUserResponse(admin);
+    }
+
+    @Override
+    @Transactional
     public void deleteUser(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        if (user.getRole() == Role.ADMIN) {
+            Long currentAdminId = getCurrentAdminUserId();
+            if (currentAdminId != null && currentAdminId.equals(user.getId())) {
+                throw new BadRequestException("You cannot delete your own administrator account");
+            }
+            if (user.isActive()) {
+                ensureNotLastActiveAdmin("delete");
+            }
+        }
+
+        Role deletedRole = user.getRole();
+        Long deletedId = user.getId();
         userRepository.delete(user);
+        if (deletedRole == Role.DOCTOR) {
+            chatbotContextCacheService.evictDoctorsCatalog();
+            chatbotContextCacheService.evictAllPatientAppointments();
+        } else if (deletedRole == Role.PATIENT) {
+            chatbotContextCacheService.evictPatientAppointments(deletedId);
+        }
+    }
+
+    private long resolveRealAppointmentRevenue(Appointment a, Map<Long, Long> paidAmountByApptId) {
+        if (a.getId() != null && paidAmountByApptId.containsKey(a.getId())) {
+            return paidAmountByApptId.get(a.getId());
+        }
+        if (a.getStatus() == AppointmentStatus.COMPLETED && a.getDoctor() != null) {
+            Integer fee = a.getAppointmentType() == AppointmentType.HOME_VISIT
+                    ? a.getDoctor().getConsultationFeeHome()
+                    : a.getDoctor().getConsultationFeeClinic();
+            return fee != null ? fee.longValue() : 0L;
+        }
+        return 0L;
+    }
+
+    private Long getCurrentAdminUserId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof UserDetailsImpl userDetails) {
+            return userDetails.getId();
+        }
+        return null;
+    }
+
+    private void ensureNotLastActiveAdmin(String action) {
+        long activeAdmins = userRepository.findByRoleAndActive(Role.ADMIN, true).size();
+        if (activeAdmins <= 1) {
+            throw new BadRequestException("Cannot " + action + " the last active administrator account");
+        }
     }
 
     @Override
@@ -286,49 +396,13 @@ public class AdminServiceImpl implements AdminService {
 
     @Override
     @Transactional
-    public DoctorProfileResponse updateDoctorProfile(Long doctorId, UpdateDoctorAdminRequest request) {
-        DoctorProfile doctor = doctorProfileRepository.findById(doctorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Doctor profile not found: " + doctorId));
-
-        User user = doctor.getUser();
-        if (request.getFullName() != null && !request.getFullName().isBlank()) {
-            user.setFullName(request.getFullName());
-        }
-        if (request.getEmail() != null && !request.getEmail().isBlank()) {
-            if (!user.getEmail().equalsIgnoreCase(request.getEmail()) && userRepository.existsByEmail(request.getEmail())) {
-                throw new BadRequestException("Email already in use: " + request.getEmail());
-            }
-            user.setEmail(request.getEmail());
-        }
-        if (request.getPhone() != null && !request.getPhone().isBlank()) {
-            user.setPhone(request.getPhone());
-        }
-        if (request.getActive() != null) {
-            user.setActive(request.getActive());
-        }
-        userRepository.save(user);
-
-        if (request.getSpecialization() != null) doctor.setSpecialization(request.getSpecialization());
-        if (request.getQualifications() != null) doctor.setQualifications(request.getQualifications());
-        if (request.getClinicAddress() != null) doctor.setClinicAddress(request.getClinicAddress());
-        if (request.getConsultationFeeClinic() != null) doctor.setConsultationFeeClinic(request.getConsultationFeeClinic());
-        if (request.getConsultationFeeHome() != null) doctor.setConsultationFeeHome(request.getConsultationFeeHome());
-        if (request.getBio() != null) doctor.setBio(request.getBio());
-        if (request.getExperienceYears() != null) doctor.setExperienceYears(request.getExperienceYears());
-        if (request.getAcceptsHomeVisits() != null) doctor.setAcceptsHomeVisits(request.getAcceptsHomeVisits());
-
-        doctorProfileRepository.save(doctor);
-        return mapToDoctorResponse(doctor);
-    }
-
-    @Override
-    @Transactional
     public DoctorProfileResponse toggleDoctorStatus(Long doctorId) {
         DoctorProfile doctor = doctorProfileRepository.findById(doctorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor profile not found: " + doctorId));
         User user = doctor.getUser();
         user.setActive(!user.isActive());
         userRepository.save(user);
+        chatbotContextCacheService.evictDoctorsCatalog();
         return mapToDoctorResponse(doctor);
     }
 
@@ -342,6 +416,7 @@ public class AdminServiceImpl implements AdminService {
         doctor.setVerified(approve);
         doctor.setVerificationStatus(approve ? "APPROVED" : "REJECTED");
         doctorProfileRepository.save(doctor);
+        chatbotContextCacheService.evictDoctorsCatalog();
         return mapToDoctorResponse(doctor);
     }
 
@@ -398,6 +473,9 @@ public class AdminServiceImpl implements AdminService {
         }
 
         appointmentRepository.save(appointment);
+        if (appointment.getPatient() != null && appointment.getPatient().getUser() != null) {
+            chatbotContextCacheService.evictPatientAppointments(appointment.getPatient().getUser().getId());
+        }
         return mapToAppointmentResponse(appointment);
     }
 
@@ -407,12 +485,17 @@ public class AdminServiceImpl implements AdminService {
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Appointment not found: " + appointmentId));
 
+        Long patientUserId = (appointment.getPatient() != null && appointment.getPatient().getUser() != null)
+                ? appointment.getPatient().getUser().getId()
+                : null;
+
         if (appointment.getTimeSlot() != null) {
             TimeSlot slot = appointment.getTimeSlot();
             slot.setStatus(SlotStatus.AVAILABLE);
             timeSlotRepository.save(slot);
         }
         appointmentRepository.delete(appointment);
+        chatbotContextCacheService.evictPatientAppointments(patientUserId);
     }
 
     @Override
@@ -420,6 +503,7 @@ public class AdminServiceImpl implements AdminService {
     public List<PaymentResponse> getAllPayments() {
         return paymentRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
                 .stream()
+                .filter(p -> p.getStatus() == PaymentStatus.PAID)
                 .map(this::mapToPaymentResponse)
                 .collect(Collectors.toList());
     }
@@ -490,6 +574,10 @@ public class AdminServiceImpl implements AdminService {
     }
 
     private DoctorProfileResponse mapToDoctorResponse(DoctorProfile d) {
+        long totalRatings = appointmentRepository.countRatingsByDoctor(d);
+        Double rawAvg = totalRatings > 0 ? appointmentRepository.getAverageRatingByDoctor(d) : null;
+        Double roundedAvg = rawAvg != null ? Math.round(rawAvg * 10.0) / 10.0 : null;
+
         return DoctorProfileResponse.builder()
                 .userId(d.getUser() != null ? d.getUser().getId() : null)
                 .doctorProfileId(d.getId())
@@ -508,6 +596,8 @@ public class AdminServiceImpl implements AdminService {
                 .medicalLicenseNumber(d.getMedicalLicenseNumber())
                 .verified(d.isVerified())
                 .verificationStatus(d.getVerificationStatus() != null ? d.getVerificationStatus() : (d.isVerified() ? "APPROVED" : "PENDING"))
+                .averageRating(roundedAvg)
+                .totalRatings(totalRatings)
                 .build();
     }
 

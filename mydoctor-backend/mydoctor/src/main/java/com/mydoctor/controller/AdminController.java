@@ -1,9 +1,8 @@
 package com.mydoctor.controller;
 
 import com.mydoctor.dto.request.CreateUserAdminRequest;
+import com.mydoctor.dto.request.RegisterAdminRequest;
 import com.mydoctor.dto.request.UpdateAppointmentStatusAdminRequest;
-import com.mydoctor.dto.request.UpdateDoctorAdminRequest;
-import com.mydoctor.dto.request.UpdateUserAdminRequest;
 import com.mydoctor.dto.response.AdminStatsResponse;
 import com.mydoctor.dto.response.AdminUserResponse;
 import com.mydoctor.dto.response.ApiResponse;
@@ -57,12 +56,15 @@ public class AdminController {
                 .body(ApiResponse.success("User created successfully", adminService.createUser(request)));
     }
 
-    @PutMapping("/users/{id}")
-    public ResponseEntity<ApiResponse<AdminUserResponse>> updateUser(
-            @PathVariable Long id,
-            @Valid @RequestBody UpdateUserAdminRequest request) {
-        return ResponseEntity.ok(
-                ApiResponse.success("User updated successfully", adminService.updateUser(id, request)));
+    /**
+     * POST /api/admin/register-admin
+     * Production admin onboarding endpoint — requires an authenticated ADMIN JWT.
+     */
+    @PostMapping("/register-admin")
+    public ResponseEntity<ApiResponse<AdminUserResponse>> registerAdmin(
+            @Valid @RequestBody RegisterAdminRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Administrator registered successfully", adminService.registerAdmin(request)));
     }
 
     @PatchMapping("/users/{id}/toggle-status")
@@ -85,14 +87,6 @@ public class AdminController {
             @RequestParam(required = false) String specialization) {
         return ResponseEntity.ok(
                 ApiResponse.success("Doctors retrieved successfully", adminService.getAllDoctors(search, specialization)));
-    }
-
-    @PutMapping("/doctors/{id}")
-    public ResponseEntity<ApiResponse<DoctorProfileResponse>> updateDoctorProfile(
-            @PathVariable Long id,
-            @RequestBody UpdateDoctorAdminRequest request) {
-        return ResponseEntity.ok(
-                ApiResponse.success("Doctor profile updated successfully", adminService.updateDoctorProfile(id, request)));
     }
 
     @PatchMapping("/doctors/{id}/toggle-status")

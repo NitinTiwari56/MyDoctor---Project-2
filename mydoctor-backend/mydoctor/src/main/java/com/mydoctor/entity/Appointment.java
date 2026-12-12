@@ -68,6 +68,12 @@ public class Appointment {
     @Column(length = 20)
     private String paymentStatus; // CREATED, PAID, FAILED
 
+    // Real patient rating (1-5) & review submitted after COMPLETED status
+    private Integer patientRating;
+
+    @Column(length = 1000)
+    private String patientReview;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

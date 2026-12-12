@@ -41,4 +41,21 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     @Query("SELECT COUNT(a) FROM Appointment a WHERE a.patient = :patient AND a.status = :status")
     long countByPatientAndStatus(@Param("patient") PatientProfile patient,
                                   @Param("status") AppointmentStatus status);
+
+    @Query("SELECT AVG(a.patientRating) FROM Appointment a WHERE a.doctor = :doctor AND a.patientRating IS NOT NULL")
+    Double getAverageRatingByDoctor(@Param("doctor") DoctorProfile doctor);
+
+    @Query("SELECT COUNT(a) FROM Appointment a WHERE a.doctor = :doctor AND a.patientRating IS NOT NULL")
+    long countRatingsByDoctor(@Param("doctor") DoctorProfile doctor);
+
+    @Query("SELECT a FROM Appointment a " +
+           "JOIN FETCH a.patient p " +
+           "JOIN FETCH a.doctor d " +
+           "JOIN FETCH d.user du " +
+           "LEFT JOIN FETCH a.timeSlot ts " +
+           "WHERE p.user.id = :patientUserId " +
+           "AND (a.status = com.mydoctor.enums.AppointmentStatus.PENDING " +
+           "     OR a.status = com.mydoctor.enums.AppointmentStatus.CONFIRMED) " +
+           "ORDER BY a.createdAt DESC")
+    List<Appointment> findActiveAppointmentsByPatientUserId(@Param("patientUserId") Long patientUserId);
 }

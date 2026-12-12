@@ -69,15 +69,7 @@ public class PaymentServiceImpl implements PaymentService {
 
             Order razorpayOrder = razorpayClient.orders.create(orderRequest);
 
-            // Save payment record
-            Payment payment = Payment.builder()
-                    .razorpayOrderId(razorpayOrder.get("id"))
-                    .amount(amountInPaise)
-                    .currency("INR")
-                    .status(PaymentStatus.CREATED)
-                    .build();
-            paymentRepository.save(payment);
-
+            // Do NOT persist uncompleted CREATED orders in MySQL; only verified PAID payments are stored.
             String doctorName = "Dr. " + doctor.getUser().getFullName();
 
             return PaymentOrderResponse.builder()
@@ -106,21 +98,29 @@ public class PaymentServiceImpl implements PaymentService {
             attributes.put("razorpay_signature", request.getRazorpaySignature());
 
             boolean isValid = Utils.verifyPaymentSignature(attributes, razorpayKeySecret);
-
-            Payment payment = paymentRepository.findByRazorpayOrderId(request.getRazorpayOrderId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Payment not found for order: " + request.getRazorpayOrderId()));
-
-            if (isValid) {
-                payment.setRazorpayPaymentId(request.getRazorpayPaymentId());
-                payment.setRazorpaySignature(request.getRazorpaySignature());
-                payment.setStatus(PaymentStatus.PAID);
-                paymentRepository.save(payment);
-                return true;
-            } else {
-                payment.setStatus(PaymentStatus.FAILED);
-                paymentRepository.save(payment);
+            if (!isValid) {
                 return false;
             }
+
+            // Fetch authoritative order amount & currency directly from Razorpay and persist ONLY completed payments
+            Order razorpayOrder = razorpayClient.orders.fetch(request.getRazorpayOrderId());
+            Number amountNum = razorpayOrder.get("amount");
+            int amountInPaise = amountNum != null ? amountNum.intValue() : 0;
+            String currency = razorpayOrder.get("currency") != null
+                    ? razorpayOrder.get("currency").toString()
+                    : "INR";
+
+            Payment payment = paymentRepository.findByRazorpayOrderId(request.getRazorpayOrderId())
+                    .orElseGet(Payment::new);
+
+            payment.setRazorpayOrderId(request.getRazorpayOrderId());
+            payment.setRazorpayPaymentId(request.getRazorpayPaymentId());
+            payment.setRazorpaySignature(request.getRazorpaySignature());
+            payment.setAmount(amountInPaise);
+            payment.setCurrency(currency);
+            payment.setStatus(PaymentStatus.PAID);
+            paymentRepository.save(payment);
+            return true;
 
         } catch (RazorpayException e) {
             log.error("Razorpay payment verification failed: {}", e.getMessage(), e);

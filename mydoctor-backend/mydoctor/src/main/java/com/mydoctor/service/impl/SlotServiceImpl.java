@@ -56,10 +56,16 @@ public class SlotServiceImpl implements SlotService {
     public List<TimeSlotResponse> createBulkSlots(Long doctorUserId, BulkCreateSlotRequest request) {
         DoctorProfile doctor = getDoctorByUserId(doctorUserId);
 
+        LocalDate today = LocalDate.now();
+        LocalTime nowTime = LocalTime.now();
+
+        if (request.getFromDate().isBefore(today)) {
+            throw new BadRequestException("Cannot create slots for past dates");
+        }
         if (request.getFromDate().isAfter(request.getToDate())) {
             throw new BadRequestException("fromDate must be before or equal to toDate");
         }
-        if (request.getSlotStartTime().isAfter(request.getSlotEndTime())) {
+        if (!request.getSlotStartTime().isBefore(request.getSlotEndTime())) {
             throw new BadRequestException("slotStartTime must be before slotEndTime");
         }
 
@@ -74,7 +80,8 @@ public class SlotServiceImpl implements SlotService {
                 final LocalDate slotDate = current;
                 final LocalTime slotStart = start;
 
-                if (!timeSlotRepository.existsByDoctorAndSlotDateAndStartTime(doctor, slotDate, slotStart)) {
+                boolean isPastToday = slotDate.isEqual(today) && slotStart.isBefore(nowTime);
+                if (!isPastToday && !timeSlotRepository.existsByDoctorAndSlotDateAndStartTime(doctor, slotDate, slotStart)) {
                     slotsToSave.add(TimeSlot.builder()
                             .doctor(doctor)
                             .slotDate(slotDate)
@@ -88,6 +95,10 @@ public class SlotServiceImpl implements SlotService {
             current = current.plusDays(1);
         }
 
+        if (slotsToSave.isEmpty()) {
+            throw new BadRequestException("No future slots could be created for the selected range (times for today may have already passed or slots already exist)");
+        }
+
         return timeSlotRepository.saveAll(slotsToSave)
                 .stream()
                 .map(this::mapToResponse)
@@ -97,9 +108,12 @@ public class SlotServiceImpl implements SlotService {
     @Override
     @Transactional(readOnly = true)
     public List<TimeSlotResponse> getAvailableSlots(Long doctorProfileId, LocalDate date) {
+        LocalDate today = LocalDate.now();
+        LocalTime nowTime = LocalTime.now();
         return timeSlotRepository
                 .findAvailableSlotsByDoctorAndDate(doctorProfileId, date)
                 .stream()
+                .filter(s -> !date.isEqual(today) || !s.getStartTime().isBefore(nowTime))
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -164,8 +178,12 @@ public class SlotServiceImpl implements SlotService {
         if (!start.isBefore(end)) {
             throw new BadRequestException("Start time must be before end time");
         }
-        if (date.isBefore(LocalDate.now())) {
+        LocalDate today = LocalDate.now();
+        if (date.isBefore(today)) {
             throw new BadRequestException("Cannot create slots in the past");
+        }
+        if (date.isEqual(today) && start.isBefore(LocalTime.now())) {
+            throw new BadRequestException("Cannot create a slot in the past for today. Please select a future time.");
         }
     }
 

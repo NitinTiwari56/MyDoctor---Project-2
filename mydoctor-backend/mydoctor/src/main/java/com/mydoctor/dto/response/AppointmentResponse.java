@@ -43,5 +43,9 @@ public class AppointmentResponse {
     private String paymentStatus;
     private String razorpayPaymentId;
 
+    // Patient rating & review
+    private Integer patientRating;
+    private String patientReview;
+
     private LocalDateTime createdAt;
 }

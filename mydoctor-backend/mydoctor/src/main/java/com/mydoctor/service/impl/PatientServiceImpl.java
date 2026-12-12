@@ -47,7 +47,11 @@ public class PatientServiceImpl implements PatientService {
         if (request.getEmergencyContactName() != null)   profile.setEmergencyContactName(request.getEmergencyContactName());
         if (request.getEmergencyContactPhone() != null)  profile.setEmergencyContactPhone(request.getEmergencyContactPhone());
         if (request.getMedicalHistory() != null)         profile.setMedicalHistory(request.getMedicalHistory());
-        if (request.getAllergies() != null)               profile.setAllergies(request.getAllergies());
+        if (request.getAllergies() != null)              profile.setAllergies(request.getAllergies());
+        if (request.getPastDiseases() != null)           profile.setPastDiseases(request.getPastDiseases());
+        if (request.getCurrentMedications() != null)     profile.setCurrentMedications(request.getCurrentMedications());
+        if (request.getHeightCm() != null)               profile.setHeightCm(request.getHeightCm());
+        if (request.getWeightKg() != null)               profile.setWeightKg(request.getWeightKg());
 
         return mapToResponse(patientProfileRepository.save(profile));
     }
@@ -95,6 +99,11 @@ public class PatientServiceImpl implements PatientService {
                 .emergencyContactPhone(p.getEmergencyContactPhone())
                 .medicalHistory(p.getMedicalHistory())
                 .allergies(p.getAllergies())
+                .pastDiseases(p.getPastDiseases())
+                .currentMedications(p.getCurrentMedications())
+                .heightCm(p.getHeightCm())
+                .weightKg(p.getWeightKg())
+                .memberSince(p.getCreatedAt())
                 .build();
     }
 }

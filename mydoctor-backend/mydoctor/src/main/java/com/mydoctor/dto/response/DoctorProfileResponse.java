@@ -23,4 +23,6 @@ public class DoctorProfileResponse {
     private String medicalLicenseNumber;
     private boolean verified;
     private String verificationStatus;
+    private Double averageRating;
+    private Long totalRatings;
 }

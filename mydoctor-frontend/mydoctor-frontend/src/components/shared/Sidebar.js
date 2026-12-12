@@ -1,7 +1,8 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LogOut, Sparkles } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { SolvaneLogoMark } from '../landing/SolvaneLogo';
 
 export default function Sidebar({ links }) {
   const { user, logout } = useAuth();
@@ -20,21 +21,25 @@ export default function Sidebar({ links }) {
     <aside className="sidebar">
       {/* Logo */}
       <div className="sidebar-logo">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
           <div style={{
-            width: 34, height: 34, borderRadius: 8,
-            background: 'linear-gradient(135deg, rgba(99,102,241,.25) 0%, rgba(139,92,246,.2) 100%)',
-            border: '1px solid rgba(99,102,241,.3)',
+            width: 36, height: 36, borderRadius: 10,
+            background: 'linear-gradient(135deg, rgba(241,185,138,.16) 0%, rgba(99,102,241,.18) 100%)',
+            border: '1px solid rgba(251,238,227,.18)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             flexShrink: 0,
           }}>
-            <Sparkles size={17} style={{ color: '#818cf8' }} />
+            <SolvaneLogoMark
+              className="sidebar-md-mark"
+              fill="#fbeee3"
+              style={{ width: 24, height: 24, display: 'block' }}
+            />
           </div>
           <div>
             <h1>My<span>Doctor</span></h1>
             <p>Smart Healthcare</p>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* Navigation */}

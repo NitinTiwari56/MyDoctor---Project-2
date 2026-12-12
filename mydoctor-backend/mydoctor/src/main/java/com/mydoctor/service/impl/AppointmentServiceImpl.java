@@ -2,6 +2,7 @@ package com.mydoctor.service.impl;
 
 import com.mydoctor.dto.request.AppointmentActionRequest;
 import com.mydoctor.dto.request.BookAppointmentRequest;
+import com.mydoctor.dto.request.RateAppointmentRequest;
 import com.mydoctor.dto.response.AppointmentResponse;
 import com.mydoctor.entity.*;
 import com.mydoctor.enums.AppointmentStatus;
@@ -12,6 +13,7 @@ import com.mydoctor.exception.ResourceNotFoundException;
 import com.mydoctor.exception.UnauthorizedException;
 import com.mydoctor.repository.*;
 import com.mydoctor.service.AppointmentService;
+import com.mydoctor.service.ChatbotContextCacheService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,8 @@ public class AppointmentServiceImpl implements AppointmentService {
     private final PatientProfileRepository patientProfileRepository;
     private final DoctorProfileRepository doctorProfileRepository;
     private final TimeSlotRepository timeSlotRepository;
+    private final PaymentRepository paymentRepository;
+    private final ChatbotContextCacheService chatbotContextCacheService;
 
     // ── Patient Actions ────────────────────────────────────────────────────────
 
@@ -78,7 +82,18 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .paymentStatus(request.getRazorpayPaymentId() != null ? "PAID" : "PENDING")
                 .build();
 
-        return mapToResponse(appointmentRepository.save(appointment));
+        Appointment saved = appointmentRepository.save(appointment);
+
+        if (request.getRazorpayOrderId() != null && !request.getRazorpayOrderId().isBlank()) {
+            paymentRepository.findByRazorpayOrderId(request.getRazorpayOrderId())
+                    .ifPresent(payment -> {
+                        payment.setAppointment(saved);
+                        paymentRepository.save(payment);
+                    });
+        }
+
+        chatbotContextCacheService.evictPatientAppointments(patientUserId);
+        return mapToResponse(saved);
     }
 
     @Override
@@ -106,7 +121,33 @@ public class AppointmentServiceImpl implements AppointmentService {
             timeSlotRepository.save(slot);
         }
 
-        return mapToResponse(appointmentRepository.save(appointment));
+        Appointment saved = appointmentRepository.save(appointment);
+        chatbotContextCacheService.evictPatientAppointments(patientUserId);
+        return mapToResponse(saved);
+    }
+
+    @Override
+    @Transactional
+    public AppointmentResponse rateAppointment(Long patientUserId, Long appointmentId, RateAppointmentRequest request) {
+        PatientProfile patient = getPatientByUserId(patientUserId);
+        Appointment appointment = getAppointmentById(appointmentId);
+
+        if (!appointment.getPatient().getId().equals(patient.getId())) {
+            throw new UnauthorizedException("You can only rate your own appointments");
+        }
+        if (appointment.getStatus() != AppointmentStatus.COMPLETED) {
+            throw new BadRequestException("You can only rate completed appointments");
+        }
+        if (request.getRating() == null || request.getRating() < 1 || request.getRating() > 5) {
+            throw new BadRequestException("Rating must be between 1 and 5");
+        }
+
+        appointment.setPatientRating(request.getRating());
+        appointment.setPatientReview(request.getReview() != null ? request.getReview().trim() : null);
+
+        Appointment saved = appointmentRepository.save(appointment);
+        chatbotContextCacheService.evictDoctorsCatalog();
+        return mapToResponse(saved);
     }
 
     @Override
@@ -132,7 +173,9 @@ public class AppointmentServiceImpl implements AppointmentService {
             throw new BadRequestException("Only PENDING appointments can be confirmed");
         }
         appointment.setStatus(AppointmentStatus.CONFIRMED);
-        return mapToResponse(appointmentRepository.save(appointment));
+        Appointment saved = appointmentRepository.save(appointment);
+        evictPatientCacheForAppointment(saved);
+        return mapToResponse(saved);
     }
 
     @Override
@@ -156,7 +199,9 @@ public class AppointmentServiceImpl implements AppointmentService {
             timeSlotRepository.save(slot);
         }
 
-        return mapToResponse(appointmentRepository.save(appointment));
+        Appointment saved = appointmentRepository.save(appointment);
+        evictPatientCacheForAppointment(saved);
+        return mapToResponse(saved);
     }
 
     @Override
@@ -174,7 +219,9 @@ public class AppointmentServiceImpl implements AppointmentService {
         if (request != null && request.getDoctorNotes() != null) {
             appointment.setDoctorNotes(request.getDoctorNotes());
         }
-        return mapToResponse(appointmentRepository.save(appointment));
+        Appointment saved = appointmentRepository.save(appointment);
+        evictPatientCacheForAppointment(saved);
+        return mapToResponse(saved);
     }
 
     @Override
@@ -236,6 +283,14 @@ public class AppointmentServiceImpl implements AppointmentService {
                         "Doctor not found: " + doctorProfileId));
     }
 
+    private void evictPatientCacheForAppointment(Appointment appointment) {
+        if (appointment != null
+                && appointment.getPatient() != null
+                && appointment.getPatient().getUser() != null) {
+            chatbotContextCacheService.evictPatientAppointments(appointment.getPatient().getUser().getId());
+        }
+    }
+
     private void ensureAppointmentBelongsToDoctor(Appointment appointment, DoctorProfile doctor) {
         if (!appointment.getDoctor().getId().equals(doctor.getId())) {
             throw new UnauthorizedException("This appointment does not belong to you");
@@ -260,6 +315,8 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .rejectionReason(a.getRejectionReason())
                 .paymentStatus(a.getPaymentStatus())
                 .razorpayPaymentId(a.getRazorpayPaymentId())
+                .patientRating(a.getPatientRating())
+                .patientReview(a.getPatientReview())
                 .createdAt(a.getCreatedAt());
 
         if (a.getTimeSlot() != null) {

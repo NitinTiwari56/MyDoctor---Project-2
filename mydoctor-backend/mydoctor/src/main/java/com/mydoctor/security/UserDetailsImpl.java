@@ -1,6 +1,8 @@
 package com.mydoctor.security;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.mydoctor.entity.User;
+import com.mydoctor.enums.Role;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
@@ -16,8 +18,10 @@ public class UserDetailsImpl implements UserDetails {
 
     private final Long id;
     private final String email;
+    @JsonIgnore
     private final String password;
     private final String fullName;
+    private final Role role;
     private final Collection<? extends GrantedAuthority> authorities;
     private final boolean active;
 
@@ -30,6 +34,7 @@ public class UserDetailsImpl implements UserDetails {
                 user.getEmail(),
                 user.getPassword(),
                 user.getFullName(),
+                user.getRole(),
                 authorities,
                 user.isActive()
         );
