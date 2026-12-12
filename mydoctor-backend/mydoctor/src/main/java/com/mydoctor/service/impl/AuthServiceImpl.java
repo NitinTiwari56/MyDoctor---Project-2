@@ -67,6 +67,8 @@ public class AuthServiceImpl implements AuthService {
                     .bio(request.getBio())
                     .experienceYears(request.getExperienceYears() != null ? request.getExperienceYears() : 0.0)
                     .acceptsHomeVisits(request.getAcceptsHomeVisits() != null && request.getAcceptsHomeVisits())
+                    .verified(false)
+                    .verificationStatus("PENDING")
                     .build();
             doctorProfileRepository.save(doctorProfile);
         } else if (request.getRole() == Role.PATIENT) {

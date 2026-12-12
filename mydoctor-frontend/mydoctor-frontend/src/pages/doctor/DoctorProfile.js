@@ -113,10 +113,51 @@ export default function DoctorProfile() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div className="profile-avatar-lg">{initials}</div>
             <div className="profile-header-info">
-              <h2 style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h2 style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span>Dr. {cleanName || form.fullName}</span>
-                {form.verified && (
-                  <ShieldCheck size={18} style={{ color: '#34d399' }} />
+                {form.verified ? (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      color: '#6ee7b7',
+                      background: 'rgba(52, 211, 153, 0.14)',
+                      border: '1px solid rgba(52, 211, 153, 0.32)',
+                      padding: '2px 10px',
+                      borderRadius: 99,
+                    }}
+                  >
+                    <ShieldCheck size={13} /> Verified
+                  </span>
+                ) : (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      color:
+                        form.verificationStatus === 'REJECTED' ? '#fda4af' : '#f1b98a',
+                      background:
+                        form.verificationStatus === 'REJECTED'
+                          ? 'rgba(244, 63, 94, 0.14)'
+                          : 'rgba(241, 185, 138, 0.15)',
+                      border: `1px solid ${
+                        form.verificationStatus === 'REJECTED'
+                          ? 'rgba(244, 63, 94, 0.34)'
+                          : 'rgba(241, 185, 138, 0.35)'
+                      }`,
+                      padding: '2px 10px',
+                      borderRadius: 99,
+                    }}
+                  >
+                    {form.verificationStatus === 'REJECTED'
+                      ? 'Verification Declined'
+                      : 'Pending Admin Verification'}
+                  </span>
                 )}
               </h2>
               <p style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

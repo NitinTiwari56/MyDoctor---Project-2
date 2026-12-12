@@ -65,7 +65,7 @@ public class DoctorServiceImpl implements DoctorService {
     public List<DoctorProfileResponse> getAllDoctors() {
         return doctorProfileRepository.findAll()
                 .stream()
-                .filter(d -> d.getUser() != null && d.getUser().isActive() && d.isVerified())
+                .filter(this::isPubliclyVisibleDoctor)
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -75,7 +75,7 @@ public class DoctorServiceImpl implements DoctorService {
     public List<DoctorProfileResponse> searchDoctors(String keyword) {
         return doctorProfileRepository.searchDoctors(keyword)
                 .stream()
-                .filter(d -> d.getUser() != null && d.getUser().isActive() && d.isVerified())
+                .filter(this::isPubliclyVisibleDoctor)
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -85,7 +85,7 @@ public class DoctorServiceImpl implements DoctorService {
     public List<DoctorProfileResponse> getDoctorsBySpecialization(String specialization) {
         return doctorProfileRepository.findBySpecializationContainingIgnoreCase(specialization)
                 .stream()
-                .filter(d -> d.getUser() != null && d.getUser().isActive() && d.isVerified())
+                .filter(this::isPubliclyVisibleDoctor)
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
@@ -115,6 +115,14 @@ public class DoctorServiceImpl implements DoctorService {
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
+
+    private boolean isPubliclyVisibleDoctor(DoctorProfile d) {
+        if (d == null || d.getUser() == null || !d.getUser().isActive() || !d.isVerified()) {
+            return false;
+        }
+        String status = d.getVerificationStatus();
+        return status == null || "APPROVED".equalsIgnoreCase(status);
+    }
 
     private DoctorProfile getDoctorProfileByUserId(Long userId) {
         return doctorProfileRepository.findByUserId(userId)

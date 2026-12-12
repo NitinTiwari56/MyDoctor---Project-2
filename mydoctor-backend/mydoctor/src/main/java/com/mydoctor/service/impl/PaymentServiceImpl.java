@@ -43,6 +43,10 @@ public class PaymentServiceImpl implements PaymentService {
         DoctorProfile doctor = doctorProfileRepository.findById(request.getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor not found: " + request.getDoctorId()));
 
+        if (!doctor.isVerified() || doctor.getUser() == null || !doctor.getUser().isActive()) {
+            throw new BadRequestException("This doctor is pending administrative verification and cannot accept bookings yet");
+        }
+
         // Determine fee based on appointment type
         int feeInRupees;
         if ("HOME_VISIT".equals(request.getAppointmentType())) {

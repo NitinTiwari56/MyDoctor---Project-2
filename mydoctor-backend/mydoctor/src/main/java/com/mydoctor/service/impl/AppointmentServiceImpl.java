@@ -40,6 +40,10 @@ public class AppointmentServiceImpl implements AppointmentService {
         PatientProfile patient = getPatientByUserId(patientUserId);
         DoctorProfile doctor   = getDoctorById(request.getDoctorId());
 
+        if (!doctor.isVerified() || doctor.getUser() == null || !doctor.getUser().isActive()) {
+            throw new BadRequestException("Cannot book an appointment with a doctor who is not yet verified by an administrator");
+        }
+
         TimeSlot slot = null;
 
         if (request.getAppointmentType() == AppointmentType.CLINIC_VISIT) {

@@ -40,7 +40,11 @@ export default function RegisterPage() {
       const res = await registerApi(payload);
       const { token, ...userData } = res.data.data;
       login(userData, token);
-      toast.success('Account created successfully!');
+      toast.success(
+        role === 'DOCTOR'
+          ? 'Doctor account created. Pending admin verification before appearing to patients.'
+          : 'Account created successfully!'
+      );
       navigate(role === 'DOCTOR' ? '/doctor' : '/patient');
     } catch (err) {
       setError(

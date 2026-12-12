@@ -53,9 +53,11 @@ public class AdminServiceImpl implements AdminService {
         long totalPatients = userRepository.findByRole(Role.PATIENT).size();
         List<DoctorProfile> allDoctors = doctorProfileRepository.findAll();
         long totalDoctors = allDoctors.size();
-        long activeDoctors = allDoctors.stream().filter(d -> d.getUser() != null && d.getUser().isActive()).count();
+        long activeDoctors = allDoctors.stream()
+                .filter(d -> d.getUser() != null && d.getUser().isActive() && d.isVerified())
+                .count();
         long pendingVerifications = allDoctors.stream()
-                .filter(d -> d.getVerificationStatus() != null && d.getVerificationStatus().equalsIgnoreCase("PENDING"))
+                .filter(d -> !d.isVerified() && !"REJECTED".equalsIgnoreCase(d.getVerificationStatus()))
                 .count();
 
         List<Appointment> allAppointments = appointmentRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
@@ -271,6 +273,8 @@ public class AdminServiceImpl implements AdminService {
                     .bio(request.getBio())
                     .experienceYears(request.getExperienceYears() != null ? request.getExperienceYears() : 5.0)
                     .acceptsHomeVisits(request.getAcceptsHomeVisits() != null && request.getAcceptsHomeVisits())
+                    .verified(true)
+                    .verificationStatus("APPROVED")
                     .build();
             doctorProfileRepository.save(doctorProfile);
             user.setDoctorProfile(doctorProfile);
@@ -412,9 +416,18 @@ public class AdminServiceImpl implements AdminService {
         DoctorProfile doctor = doctorProfileRepository.findById(doctorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Doctor profile not found: " + doctorId));
 
-        boolean approve = "APPROVED".equalsIgnoreCase(request.getStatus());
-        doctor.setVerified(approve);
-        doctor.setVerificationStatus(approve ? "APPROVED" : "REJECTED");
+        String rawStatus = request.getStatus() != null ? request.getStatus().trim().toUpperCase() : "PENDING";
+        String normalizedStatus;
+        if ("APPROVED".equals(rawStatus)) {
+            normalizedStatus = "APPROVED";
+        } else if ("REJECTED".equals(rawStatus)) {
+            normalizedStatus = "REJECTED";
+        } else {
+            normalizedStatus = "PENDING";
+        }
+
+        doctor.setVerified("APPROVED".equals(normalizedStatus));
+        doctor.setVerificationStatus(normalizedStatus);
         doctorProfileRepository.save(doctor);
         chatbotContextCacheService.evictDoctorsCatalog();
         return mapToDoctorResponse(doctor);

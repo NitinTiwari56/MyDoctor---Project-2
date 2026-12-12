@@ -108,6 +108,11 @@ public class SlotServiceImpl implements SlotService {
     @Override
     @Transactional(readOnly = true)
     public List<TimeSlotResponse> getAvailableSlots(Long doctorProfileId, LocalDate date) {
+        DoctorProfile doctor = doctorProfileRepository.findById(doctorProfileId)
+                .orElseThrow(() -> new ResourceNotFoundException("Doctor not found: " + doctorProfileId));
+        if (!doctor.isVerified() || doctor.getUser() == null || !doctor.getUser().isActive()) {
+            return List.of();
+        }
         LocalDate today = LocalDate.now();
         LocalTime nowTime = LocalTime.now();
         return timeSlotRepository

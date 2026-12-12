@@ -167,6 +167,71 @@ export default function DoctorDashboard() {
       </div>
 
       <div className="page">
+        {/* Pending / Rejected Admin Verification Notice for Unverified Doctors */}
+        {loaded && profile && !profile.verified && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={{
+              background:
+                profile.verificationStatus === 'REJECTED'
+                  ? 'linear-gradient(135deg, rgba(244, 63, 94, 0.16) 0%, rgba(136, 19, 55, 0.18) 100%)'
+                  : 'linear-gradient(135deg, rgba(241, 185, 138, 0.16) 0%, rgba(193, 79, 9, 0.14) 100%)',
+              border: `1px solid ${
+                profile.verificationStatus === 'REJECTED'
+                  ? 'rgba(244, 63, 94, 0.38)'
+                  : 'rgba(241, 185, 138, 0.42)'
+              }`,
+              backdropFilter: 'blur(18px)',
+              borderRadius: 18,
+              padding: '15px 20px',
+              marginBottom: 20,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 14,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
+              <Clock
+                size={19}
+                style={{
+                  color: profile.verificationStatus === 'REJECTED' ? '#fda4af' : '#f1b98a',
+                  flexShrink: 0,
+                }}
+              />
+              <div>
+                <div
+                  style={{
+                    fontFamily: '"Inter Tight", sans-serif',
+                    fontSize: '0.98rem',
+                    fontWeight: 500,
+                    color: '#fbeee3',
+                  }}
+                >
+                  {profile.verificationStatus === 'REJECTED'
+                    ? 'Verification Declined by Administrator'
+                    : 'Administrative Verification Pending'}
+                </div>
+                <div style={{ fontSize: '0.8rem', color: 'rgba(251, 238, 227, 0.68)' }}>
+                  {profile.verificationStatus === 'REJECTED'
+                    ? 'Your profile is currently hidden from patients. Update your credentials in My Profile for administrative review.'
+                    : 'Your profile is hidden from patient search and bookings until an administrator verifies your credentials.'}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-sm btn-secondary"
+              onClick={() => navigate('/doctor/profile')}
+            >
+              Review Credentials
+            </button>
+          </motion.div>
+        )}
+
         {/* Hero Stage Banner */}
         <motion.div
           className="pd-hero"

@@ -36,7 +36,7 @@ public class DoctorProfile {
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean verified = false; // default true for existing seed data
+    private boolean verified = false; // requires explicit ADMIN approval before public visibility
 
     @Column(length = 20)
     @Builder.Default
